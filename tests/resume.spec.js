@@ -399,6 +399,16 @@ describe('TypeScript Setup', () => {
     expect(ciYml).toContain('npm test');
   });
 
+  test('dependabot is configured and auto-merge waits for CI and skips majors', () => {
+    const cfg = fs.readFileSync('.github/dependabot.yml', 'utf8');
+    expect(cfg).toContain('package-ecosystem: npm');
+    expect(cfg).toContain('package-ecosystem: github-actions');
+    const am = fs.readFileSync('.github/workflows/dependabot-automerge.yml', 'utf8');
+    expect(am).toContain("github.actor == 'dependabot[bot]'");
+    expect(am).toContain('semver-major');
+    expect(am).toContain('name=="verify"');
+  });
+
   test('update workflow serialises runs and re-renders the page', () => {
     expect(workflowYml).toContain('concurrency:');
     expect(workflowYml).toContain('node scripts/render.js');

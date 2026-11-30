@@ -1,0 +1,40 @@
+name: Dependabot auto-merge
+# Merges Dependabot PRs only after the full CI (typecheck, build-drift, unit tests,
+# Chromium/Firefox/WebKit e2e) passes. Major version bumps are never merged automatically.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  automerge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Wait for CI, then merge (non-major only)
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -e
+          # Wait until the CI workflow's check appears, then until it finishes.
+          for i in $(seq 1 30); do
+            if gh pr checks "$PR" --json name -q '.[].name' | grep -qx 'verify'; then break; fi
+            sleep 20
+          done
+          gh pr checks "$PR" --required=false --watch --interval 20 --fail-fast >/dev/null 2>&1 || true
+          STATE=$(gh pr checks "$PR" --json name,state -q '.[] | select(.name=="verify") | .state')
+          echo "verify: $STATE"
+          if [ "$STATE" = "SUCCESS" ]; then
+            gh pr merge "$PR" --squash --delete-branch
+          else
+            echo "CI did not pass; leaving the PR open for review."
+            exit 1
+          fi
