@@ -57,6 +57,10 @@ export const profileData = {
         {
           "iconClass": "fa-solid fa-database",
           "label": "SQL"
+        },
+        {
+          "iconClass": "fa-solid fa-brain",
+          "label": "AI Integration"
         }
       ]
     },
@@ -79,6 +83,10 @@ export const profileData = {
         {
           "iconClass": "fa-solid fa-network-wired",
           "label": "Distributed Systems"
+        },
+        {
+          "iconClass": "fa-solid fa-cubes",
+          "label": "Databricks"
         }
       ]
     },
@@ -89,6 +97,10 @@ export const profileData = {
         {
           "iconClass": "fa-brands fa-aws",
           "label": "AWS"
+        },
+        {
+          "iconClass": "fa-brands fa-microsoft",
+          "label": "Azure"
         },
         {
           "iconClass": "fa-solid fa-layer-group",
@@ -136,7 +148,8 @@ export const profileData = {
       "bullets": [
         "Designed and maintained distributed data pipelines processing millions of events daily for a major Norwegian banking platform using Kafka, AWS Glue, and Spark — implementing financial business logic and optimising for production reliability.",
         "Built scalable Python data pipelines and reusable Terraform infrastructure for an enterprise automotive analytics platform in Germany.",
-        "Contributed to system design decisions, production debugging, performance tuning, mentoring, and code reviews across cross-functional teams."
+        "Contributed to system design decisions, production debugging, performance tuning, mentoring, and code reviews across cross-functional teams.",
+        "Delivered two projects integrating AI, working with Python, Databricks and Azure."
       ]
     },
     {
@@ -185,6 +198,12 @@ export const profileData = {
     }
   ],
   "certifications": [
+    {
+      "title": "STACKIT certification",
+      "issuer": "STACKIT",
+      "issued": "",
+      "iconClass": "fa-solid fa-certificate"
+    },
     {
       "title": "Oracle Certified Associate, Java SE 8 Programmer",
       "issuer": "Oracle",

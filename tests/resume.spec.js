@@ -139,7 +139,6 @@ describe('Profile Data — Content Quality', () => {
     profile.certifications.forEach(cert => {
       expect(cert.title).toBeTruthy();
       expect(cert.issuer).toBeTruthy();
-      expect(cert.issued).toBeTruthy();
     });
   });
 });
@@ -223,6 +222,12 @@ describe('Source File Integrity — index.html', () => {
     expect(offenders).toEqual([]);
   });
 
+  test('portrait stays small and local', () => {
+    const size = fs.statSync('assets/portrait.webp').size;
+    expect(size).toBeGreaterThan(5000);
+    expect(size).toBeLessThan(160 * 1024);
+  });
+
   test('404.html is the exact render of the template', () => {
     const { renderAll } = require('../scripts/render.js');
     expect(renderAll()['404.html']).toBe(fs.readFileSync('404.html', 'utf8'));
@@ -273,6 +278,12 @@ describe('Source File Integrity — Pipeline', () => {
     const matches = updateScript.match(/title:/g) || [];
     // Each experience entry has at least one 'title:' — count gives a floor estimate
     expect(matches.length).toBeGreaterThanOrEqual(3);
+  });
+
+  test('pipeline keeps pinned owner facts and rebuilds the portrait from LinkedIn', () => {
+    expect(updateScript).toContain('CURRENT_ROLE_EXTRA_BULLET');
+    expect(updateScript).toContain('updatePortrait');
+    expect(updateScript).toContain('PINNED_CERTIFICATIONS');
   });
 
   test('update-resume.js builds the public LinkedIn cache from explicit fields only', () => {

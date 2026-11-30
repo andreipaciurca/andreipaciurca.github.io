@@ -53,6 +53,7 @@
         "location": "Iaşi, Romania",
         "description": "During this period I've managed to:\n- define the SW and HW requirements based on mentor's input\n- buid an IoT project using RaspBerry Pi Zero W and Flask framework from Python throughout the entire period of Summer Practice 2020 \n- gain experience with agile methodology\n- make improvements upon a chrome extension written in jQuery\n- write a simple HTTP server in C/C++ for test purposes\n- learn about and write some unit tests in Google Test Framework"
       }
-    ]
+    ],
+    "certifications": []
   }
 ]

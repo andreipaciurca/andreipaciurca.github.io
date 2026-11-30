@@ -32,16 +32,18 @@ jobs:
       - name: Fetch LinkedIn data via Apify
         run: |
           set +e
-          if curl -sS --fail --max-time 120 -X POST \
+          CODE=$(curl -sS --max-time 150 -X POST \
             "https://api.apify.com/v2/acts/harvestapi~linkedin-profile-scraper/run-sync-get-dataset-items?token=${{ secrets.APIFY_TOKEN }}&format=json" \
             -H "Content-Type: application/json" \
             -d '{"queries":["https://www.linkedin.com/in/andreipaciurca/"]}' \
-            -o "$RUNNER_TEMP/linkedin.json" \
-            && node -e "const d=require(process.argv[1]);if(!Array.isArray(d)||!d[0]||!Array.isArray(d[0].experience)||!d[0].experience.length||!d[0].experience.every(function(e){return e&&e.position&&e.companyName&&e.startDate&&e.startDate.text}))process.exit(1)" "$RUNNER_TEMP/linkedin.json"; then
+            -o "$RUNNER_TEMP/linkedin.json" -w '%{http_code}')
+          echo "Apify HTTP status: $CODE, $(wc -c < "$RUNNER_TEMP/linkedin.json") bytes"
+          if [ "${CODE:0:1}" = "2" ] && node -e "const d=require(process.argv[1]);if(!Array.isArray(d)||!d[0]||!Array.isArray(d[0].experience)||!d[0].experience.length||!d[0].experience.every(function(e){return e&&e.position&&e.companyName&&e.startDate&&e.startDate.text}))process.exit(1)" "$RUNNER_TEMP/linkedin.json"; then
             cp "$RUNNER_TEMP/linkedin.json" data/linkedin.json
             echo "APIFY_FETCH_OK=1" >> "$GITHUB_ENV"
           else
             echo "Apify fetch failed or returned an invalid profile; keeping cached data."
+            head -c 400 "$RUNNER_TEMP/linkedin.json" | tr -d '\n' | sed -E 's/(token|key)[^,]*//Ig'; echo
           fi
       - name: Install dependencies
         run: npm ci
@@ -59,7 +61,7 @@ jobs:
       - name: Commit & Push
         run: |
           set -e
-          FILES="profile-data.js data/linkedin.json health.json index.html 404.html health/index.html sitemap.xml"
+          FILES="profile-data.js data/linkedin.json health.json index.html 404.html health/index.html sitemap.xml assets/portrait.webp"
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           git add $FILES

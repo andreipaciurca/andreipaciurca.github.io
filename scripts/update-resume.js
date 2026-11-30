@@ -11,6 +11,7 @@
  */
 
 const fs = require('fs');
+const { updatePortrait } = require('./portrait.js');
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
@@ -19,6 +20,8 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 // newest Flash model (currently gemini-3-flash-preview). The SDK handles the
 // alias directly — no model discovery call is needed.
 const GEMINI_MODEL = 'gemini-flash-latest';
+// Tried in order when the primary model keeps answering 429/503 (separate quota buckets).
+const GEMINI_FALLBACK_MODELS = ['gemini-flash-lite-latest'];
 
 // ---------------------------------------------------------------------------
 // CURATED FALLBACK — used when Gemini output fails quality checks.
@@ -29,6 +32,13 @@ const FALLBACK_SUMMARY =
   'Senior Software Engineer building systems that handle complexity, scale, and real-world constraints — ' +
   'from embedded automotive C/C++ to cloud-native distributed pipelines using AWS, Kafka, and Spark. ' +
   'Focused on reliable data flows, complex business logic, and performance under real production load.';
+
+// Facts the owner supplied that must survive every refresh, whatever LinkedIn or Gemini return.
+const CURRENT_ROLE_EXTRA_BULLET = 'Delivered two projects integrating AI, working with Python, Databricks and Azure.';
+// Added only when the LinkedIn feed has no certification from this issuer yet.
+const PINNED_CERTIFICATIONS = [
+  { match: /stackit/i, title: 'STACKIT certification', issuer: 'STACKIT', issued: '' }
+];
 
 const FALLBACK_EXPERIENCES = [
   {
@@ -83,7 +93,8 @@ const SKILL_GROUPS = [
       { iconClass: 'fa-brands fa-python',   label: 'Python' },
       { iconClass: 'fa-solid fa-leaf',      label: 'Spring Boot' },
       { iconClass: 'fa-solid fa-microchip', label: 'Micronaut' },
-      { iconClass: 'fa-solid fa-database',  label: 'SQL' }
+      { iconClass: 'fa-solid fa-database',  label: 'SQL' },
+      { iconClass: 'fa-solid fa-brain',     label: 'AI Integration' }
     ]
   },
   {
@@ -92,13 +103,15 @@ const SKILL_GROUPS = [
       { iconClass: 'fa-solid fa-shuffle',         label: 'Kafka' },
       { iconClass: 'fa-solid fa-bolt',            label: 'Spark' },
       { iconClass: 'fa-solid fa-diagram-project', label: 'Data Pipelines' },
-      { iconClass: 'fa-solid fa-network-wired',   label: 'Distributed Systems' }
+      { iconClass: 'fa-solid fa-network-wired',   label: 'Distributed Systems' },
+      { iconClass: 'fa-solid fa-cubes',           label: 'Databricks' }
     ]
   },
   {
     id: 'cloud', label: 'Cloud and Infrastructure',
     items: [
       { iconClass: 'fa-brands fa-aws',         label: 'AWS' },
+      { iconClass: 'fa-brands fa-microsoft',   label: 'Azure' },
       { iconClass: 'fa-solid fa-layer-group',  label: 'Terraform' },
       { iconClass: 'fa-brands fa-docker',      label: 'Docker' },
       { iconClass: 'fa-solid fa-dharmachakra', label: 'Kubernetes' }
@@ -136,18 +149,25 @@ function bulletsAreGood(bullets) {
 // Gemini helpers
 // ---------------------------------------------------------------------------
 // Gemini's free tier answers 429 (rate limit) and 503 (busy) under bursts: retry with backoff.
-async function generateWithRetry(model, prompt) {
+async function generateWithRetry(unused, prompt) {
   const waits = [3000, 10000, 25000];
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await model.generateContent(prompt);
-    } catch (e) {
-      const retryable = /\b(429|503)\b/.test(String(e && e.message));
-      if (!retryable || attempt >= waits.length) throw e;
-      console.log(`Gemini ${/\b429\b/.test(e.message) ? '429' : '503'}; retrying in ${waits[attempt] / 1000}s`);
-      await new Promise((r) => setTimeout(r, waits[attempt]));
+  let lastError;
+  for (const name of [GEMINI_MODEL, ...GEMINI_FALLBACK_MODELS]) {
+    const model = genAI.getGenerativeModel({ model: name });
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await model.generateContent(prompt);
+      } catch (e) {
+        lastError = e;
+        const retryable = /\b(429|503)\b/.test(String(e && e.message));
+        if (!retryable) throw e;
+        if (attempt >= waits.length) { console.log(`Gemini ${name} exhausted; trying next model`); break; }
+        console.log(`Gemini ${name} ${/\b429\b/.test(e.message) ? '429' : '503'}; retrying in ${waits[attempt] / 1000}s`);
+        await new Promise((r) => setTimeout(r, waits[attempt]));
+      }
     }
   }
+  throw lastError;
 }
 
 async function processExperienceBullets(text) {
@@ -221,10 +241,49 @@ function publicLinkedinCache(raw) {
         location: typeof e.location === 'string' ? e.location : '',
         description: typeof e.description === 'string' ? e.description : '',
       })),
+    certifications: (Array.isArray(raw.certifications) ? raw.certifications : [])
+      .filter((c) => c && c.title)
+      .map((c) => ({
+        title: String(c.title),
+        issuedBy: typeof c.issuedBy === 'string' ? c.issuedBy : '',
+        issuedAt: typeof c.issuedAt === 'string' ? c.issuedAt : '',
+      })),
   };
+}
+
+// The profile photo URL is signed and short-lived: it is used once to build the portrait and never stored.
+function pickPhotoUrl(raw) {
+  const candidates = [raw.photo, raw.profilePicture, raw.pictureUrl, raw.profilePictureUrl];
+  for (const c of candidates) {
+    const url = typeof c === 'string' ? c : c && (c.url || c.large || c.original);
+    if (typeof url === 'string' && /^https:/.test(url)) return url;
+  }
+  return null;
+}
+
+// "Issued Oct 2022 · Expired Oct 2025" -> { issued, expires }
+function splitIssued(text) {
+  const [issued, expires] = String(text || '').split(/\s*[·|]\s*/);
+  return { issued: issued || '', expires: expires || '' };
 }
 // Personal data that must never be published, in any generated file.
 const PRIVATE_PROFILE_KEYS = ['email', 'emails', 'phone', 'phones', 'birthDateIso', 'driversLicense'];
+
+function buildCertifications(fromLinkedin, previous) {
+  const mapped = (fromLinkedin || []).map((c) => {
+    const { issued, expires } = splitIssued(c.issuedAt);
+    const entry = { title: c.title, issuer: c.issuedBy, issued, iconClass: 'fa-solid fa-certificate' };
+    if (expires) entry.expires = expires.replace(/^Expired/, 'Expires');
+    return entry;
+  });
+  const base = mapped.length ? mapped : (previous || []);
+  for (const pin of PINNED_CERTIFICATIONS) {
+    if (!base.some((c) => pin.match.test(`${c.title} ${c.issuer}`))) {
+      base.unshift({ title: pin.title, issuer: pin.issuer, issued: pin.issued, iconClass: 'fa-solid fa-certificate' });
+    }
+  }
+  return base;
+}
 
 async function run() {
   const allProfiles = JSON.parse(fs.readFileSync('data/linkedin.json', 'utf8'));
@@ -232,6 +291,7 @@ async function run() {
 
   // Strip unwanted fields before any processing or writing.
   const linkedinData = raw ? publicLinkedinCache(raw) : null;
+  const photoUrl = raw ? pickPhotoUrl(raw) : null;
 
   // apify: true only when a fresh LinkedIn fetch actually returned data this run.
   // gemini: updated below — true only when at least one AI call produced usable output.
@@ -284,9 +344,11 @@ async function run() {
         ? previous.bullets : null;
       const bullets = (aiBullets && bulletsAreGood(aiBullets))
         ? aiBullets
-        : (fallback ? fallback.bullets : (lastGood || []));
+        : (fallback ? fallback.bullets.slice() : (lastGood ? lastGood.slice() : []));
       if (aiBullets) geminiUsed = true;
       console.log(`Exp[${i}] ${exp.companyName}: ${aiBullets ? 'AI' : 'fallback'}`);
+      const isCurrent = !(exp.endDate && exp.endDate.text) || /present/i.test(exp.endDate.text);
+      if (isCurrent && !bullets.includes(CURRENT_ROLE_EXTRA_BULLET)) bullets.push(CURRENT_ROLE_EXTRA_BULLET);
       experiences.push({
         title: exp.position,
         company: exp.companyName,
@@ -307,7 +369,8 @@ async function run() {
     // Prefer live LinkedIn location; fall back to whatever was last stored, then
     // the hardcoded default only as a last resort.
     location: cleanLocation(linkedinData.location?.linkedinText || currentProfile.location || 'Iaşi, Romania'),
-    skillGroups: SKILL_GROUPS
+    skillGroups: SKILL_GROUPS,
+    certifications: buildCertifications(linkedinData.certifications, currentProfile.certifications)
   };
 
   for (const key of PRIVATE_PROFILE_KEYS) {
@@ -323,6 +386,13 @@ async function run() {
   fs.writeFileSync('profile-data.js', `export const profileData = ${JSON.stringify(updatedProfile, null, 2)};`);
   // Write back the public cache (explicitly selected fields only).
   fs.writeFileSync('data/linkedin.json', JSON.stringify([linkedinData], null, 2));
+  // Portrait: rebuilt from the current LinkedIn photo; the existing file stays if anything fails.
+  try {
+    const changed = await updatePortrait(photoUrl);
+    console.log(photoUrl ? (changed ? 'Portrait: updated from LinkedIn photo' : 'Portrait: unchanged') : 'Portrait: no photo in feed');
+  } catch (e) {
+    console.error(`Portrait not updated: ${e.message}`);
+  }
   fs.writeFileSync('health.json', JSON.stringify(healthStatus, null, 2));
   console.log(`Pipeline sync complete. gemini=${healthStatus.gemini} apify=${healthStatus.apify}`);
 }
