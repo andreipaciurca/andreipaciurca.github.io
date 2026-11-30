@@ -1,255 +1,83 @@
 /**
- * E2E tests for andreipaciurca.github.io
- *
- * Covers Chromium, WebKit (Safari), and Firefox via Playwright.
- * Run: npm run test:e2e
- * Prerequisites: npx playwright install
+ * E2E tests for andreipaciurca.github.io (Chromium, WebKit, Firefox).
+ * Run: npm run test:e2e   Prerequisite: npx playwright install
  */
 const { test, expect } = require('@playwright/test');
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-/** Wait for the JS modules to finish bootstrapping and initial render. */
-async function waitForBootstrap(page) {
-  await page.waitForLoadState('networkidle');
-  // candidateName is set synchronously in renderPage() — if it has content the
-  // module graph loaded and executed without error.
-  await expect(page.locator('#candidateName')).not.toBeEmpty({ timeout: 8000 });
-}
+test.describe('Content', () => {
+  test.beforeEach(async ({ page }) => { await page.goto('/'); });
 
-// ---------------------------------------------------------------------------
-// Content Rendering
-// ---------------------------------------------------------------------------
-test.describe('Content Rendering', () => {
-  test.beforeEach(async ({ page }) => {
+  test('name, role and summary render', async ({ page }) => {
+    await expect(page.locator('h1')).not.toBeEmpty();
+    await expect(page.locator('.role')).not.toBeEmpty();
+    await expect(page.locator('.summary')).not.toBeEmpty();
+  });
+
+  test('experience lists every role with bullets', async ({ page }) => {
+    expect(await page.locator('.role-item').count()).toBeGreaterThanOrEqual(3);
+    expect(await page.locator('.role-item li').count()).toBeGreaterThanOrEqual(6);
+  });
+
+  test('skills, education and certifications are present', async ({ page }) => {
+    expect(await page.locator('dt').count()).toBeGreaterThanOrEqual(3);
+    await expect(page.locator('#h-edu')).toBeVisible();
+    await expect(page.locator('#h-cert')).toBeVisible();
+  });
+
+  test('links point to LinkedIn and GitHub; no email or phone is exposed', async ({ page }) => {
+    await expect(page.locator('a[href*="linkedin.com/in/"]')).toBeVisible();
+    await expect(page.locator('a[href*="github.com/"]')).toBeVisible();
+    await expect(page.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
+  });
+
+  test('page works without JavaScript', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
     await page.goto('/');
-    await waitForBootstrap(page);
-  });
-
-  test('page title contains candidate name', async ({ page }) => {
-    await expect(page).toHaveTitle(/Andrei/);
-  });
-
-  test('candidate name is rendered', async ({ page }) => {
-    await expect(page.locator('#candidateName')).not.toBeEmpty();
-  });
-
-  test('hero role is rendered', async ({ page }) => {
-    await expect(page.locator('#heroRole')).not.toBeEmpty();
-  });
-
-  test('status line is rendered', async ({ page }) => {
-    await expect(page.locator('#statusLine')).not.toBeEmpty();
-  });
-
-  test('hero summary types out text', async ({ page }) => {
-    // typeTextInDuration runs over ~2.5 s — wait generously
-    await expect(page.locator('#heroSummary')).not.toBeEmpty({ timeout: 10000 });
-  });
-
-  test('correct number of experience cards rendered', async ({ page }) => {
-    const cards = page.locator('.experience-card');
-    await expect(cards).toHaveCount(4);
-  });
-
-  test('skill chips are populated', async ({ page }) => {
-    const chips = page.locator('.skill-chip');
-    const count = await chips.count();
-    expect(count).toBeGreaterThanOrEqual(10);
-  });
-
-  test('contact links are present and not empty', async ({ page }) => {
-    await expect(page.locator('#linkedinValue')).not.toBeEmpty();
-    await expect(page.locator('#githubValue')).not.toBeEmpty();
-  });
-
-  test('footer shows candidate name and current year', async ({ page }) => {
-    const year = String(new Date().getFullYear());
-    await expect(page.locator('#footerName')).not.toBeEmpty();
-    await expect(page.locator('#currentYear')).toHaveText(year);
+    await expect(page.locator('h1')).not.toBeEmpty();
+    await ctx.close();
   });
 });
 
-// ---------------------------------------------------------------------------
-// Download Resume Button
-// ---------------------------------------------------------------------------
-test.describe('Download Resume Button', () => {
-  test.beforeEach(async ({ page }) => {
+test.describe('Theme', () => {
+  test('toggle switches theme and persists across reload', async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: 'light' });
+    const page = await ctx.newPage();
     await page.goto('/');
-    await waitForBootstrap(page);
-  });
-
-  test('download button is visible', async ({ page }) => {
-    await expect(page.locator('#printResumeButton')).toBeVisible();
-  });
-
-  test('two pointer hands flank the button', async ({ page }) => {
-    await expect(page.locator('.resume-pointer')).toHaveCount(2);
-  });
-
-  test('pointer hands contain the expected Font Awesome icons', async ({ page }) => {
-    await expect(page.locator('.fa-hand-point-right')).toBeVisible();
-    await expect(page.locator('.fa-hand-point-left')).toBeVisible();
+    await page.locator('#theme').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await ctx.close();
   });
 });
 
-// ---------------------------------------------------------------------------
-// Theme Toggle
-// ---------------------------------------------------------------------------
-test.describe('Theme Toggle', () => {
-  test('starts in dark mode', async ({ page }) => {
-    await page.goto('/');
-    await waitForBootstrap(page);
-    await expect(page.locator('body')).not.toHaveClass(/light-mode/);
-  });
-
-  test('clicking theme toggle switches to light mode', async ({ page }) => {
-    await page.goto('/');
-    await waitForBootstrap(page);
-    await page.locator('#themeToggleButton').click();
-    await expect(page.locator('body')).toHaveClass(/light-mode/);
-  });
-
-  test('clicking theme toggle twice returns to dark mode', async ({ page }) => {
-    await page.goto('/');
-    await waitForBootstrap(page);
-    await page.locator('#themeToggleButton').click();
-    await page.locator('#themeToggleButton').click();
-    await expect(page.locator('body')).not.toHaveClass(/light-mode/);
+test.describe('Performance budget', () => {
+  test('loads with no third-party requests and under 40 KB of transfer', async ({ page }) => {
+    const hosts = new Set();
+    let bytes = 0;
+    page.on('response', async (r) => {
+      hosts.add(new URL(r.url()).host);
+      bytes += (await r.body().catch(() => Buffer.alloc(0))).length;
+    });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    expect([...hosts]).toEqual(['localhost:8787']);
+    expect(bytes).toBeLessThan(40 * 1024 + 25 * 1024); // + favicon
   });
 });
 
-// ---------------------------------------------------------------------------
-// App Window Controls
-// ---------------------------------------------------------------------------
-test.describe('App Window Controls', () => {
-  test('close button collapses app to launcher', async ({ page }) => {
+test.describe('Print', () => {
+  test('print layout hides controls', async ({ page }) => {
     await page.goto('/');
-    await waitForBootstrap(page);
-    await page.locator('#windowButtonClose').click();
-    await expect(page.locator('body')).toHaveClass(/app-collapsed/);
-  });
-
-  test('clicking launcher card reopens the app', async ({ page }) => {
-    await page.goto('/');
-    await waitForBootstrap(page);
-    await page.locator('#windowButtonClose').click();
-    await page.locator('#launcherCard').click();
-    await expect(page.locator('body')).not.toHaveClass(/app-collapsed/);
-  });
-
-  test('minimize button toggles minimized state', async ({ page }) => {
-    await page.goto('/');
-    await waitForBootstrap(page);
-    await page.locator('#windowButtonMinimize').click();
-    await expect(page.locator('body')).toHaveClass(/app-minimized/);
-    await page.locator('#windowButtonMinimize').click();
-    await expect(page.locator('body')).not.toHaveClass(/app-minimized/);
-  });
-
-  test('maximize button expands all experience cards', async ({ page }) => {
-    await page.goto('/');
-    await waitForBootstrap(page);
-    await page.locator('#windowButtonMaximize').click();
-    const cards = page.locator('.experience-card');
-    const count = await cards.count();
-    for (let i = 0; i < count; i++) {
-      await expect(cards.nth(i)).toHaveClass(/open/);
-    }
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('#print')).toBeHidden();
+    await expect(page.locator('#theme')).toBeHidden();
   });
 });
 
-// ---------------------------------------------------------------------------
-// Experience Cards
-// ---------------------------------------------------------------------------
-test.describe('Experience Cards', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await waitForBootstrap(page);
-  });
-
-  test('clicking a card toggle button expands it', async ({ page }) => {
-    const firstCard = page.locator('.experience-card').first();
-    const toggle = firstCard.locator('.experience-toggle');
-    await toggle.click();
-    await expect(firstCard).toHaveClass(/open/);
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  });
-
-  test('clicking an open card collapses it', async ({ page }) => {
-    const firstCard = page.locator('.experience-card').first();
-    const toggle = firstCard.locator('.experience-toggle');
-    await toggle.click(); // open
-    await toggle.click(); // close
-    await expect(firstCard).not.toHaveClass(/open/);
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  test('experience cards contain bullet points', async ({ page }) => {
-    const firstCard = page.locator('.experience-card').first();
-    await firstCard.locator('.experience-toggle').click();
-    const bullets = firstCard.locator('ul li');
-    const count = await bullets.count();
-    expect(count).toBeGreaterThan(0);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Print Layout
-// ---------------------------------------------------------------------------
-test.describe('Print Layout', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await waitForBootstrap(page);
-  });
-
-  test('print resume root element is attached to DOM', async ({ page }) => {
-    await expect(page.locator('#printResumeRoot')).toBeAttached();
-  });
-
-  test('print name is populated', async ({ page }) => {
-    await expect(page.locator('#printName')).not.toBeEmpty();
-  });
-
-  test('print contact line is populated', async ({ page }) => {
-    await expect(page.locator('#printContactLine')).not.toBeEmpty();
-  });
-
-  test('print summary is populated', async ({ page }) => {
-    await expect(page.locator('#printSummary')).not.toBeEmpty();
-  });
-
-  test('print skills section is populated', async ({ page }) => {
-    await expect(page.locator('#printSkills')).not.toBeEmpty();
-  });
-
-  test('print experience list has entries', async ({ page }) => {
-    const items = page.locator('#printExperienceList .print-item');
-    const count = await items.count();
-    expect(count).toBeGreaterThan(0);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Keyboard Shortcuts
-// ---------------------------------------------------------------------------
-test.describe('Keyboard Shortcuts', () => {
-  test('pressing E expands all experience cards', async ({ page }) => {
-    await page.goto('/');
-    await waitForBootstrap(page);
-    await page.keyboard.press('e');
-    const cards = page.locator('.experience-card');
-    const count = await cards.count();
-    for (let i = 0; i < count; i++) {
-      await expect(cards.nth(i)).toHaveClass(/open/);
-    }
-  });
-
-  test('pressing M minimizes the app', async ({ page }) => {
-    await page.goto('/');
-    await waitForBootstrap(page);
-    await page.keyboard.press('m');
-    await expect(page.locator('body')).toHaveClass(/app-minimized/);
+test.describe('404', () => {
+  test('unknown path serves a helpful page', async ({ page }) => {
+    await page.goto('/404.html');
+    await expect(page.locator('h1')).toHaveText('Page not found');
   });
 });

@@ -10,6 +10,7 @@ const health = JSON.parse(fs.readFileSync('health.json', 'utf8'));
 const indexHtml = fs.readFileSync('index.html', 'utf8');
 const updateScript = fs.readFileSync('scripts/update-resume.js', 'utf8');
 const workflowYml = fs.readFileSync('.github/workflows/update-resume.yml', 'utf8');
+const ciYml = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
 
 // ---------------------------------------------------------------------------
 // Profile Data — Structure
@@ -170,15 +171,6 @@ describe('Profile Data — Skills Integrity', () => {
     expect(new Set(labels).size).toBe(labels.length);
   });
 
-  test('every skill item has a valid Font Awesome iconClass', () => {
-    profile.skillGroups.forEach(group => {
-      group.items.forEach(item => {
-        expect(item.iconClass).toMatch(/^fa-/);
-        expect(item.iconClass.split(' ').length).toBeGreaterThanOrEqual(2);
-      });
-    });
-  });
-
   test('every skill group has an id and label', () => {
     profile.skillGroups.forEach(group => {
       expect(group.id).toBeTruthy();
@@ -211,47 +203,41 @@ describe('Health Endpoint', () => {
 // Source File Integrity — index.html
 // ---------------------------------------------------------------------------
 describe('Source File Integrity — index.html', () => {
-  const criticalIds = [
-    'candidateName', 'heroSummary', 'heroRole', 'statusLine',
-    'printResumeButton', 'windowButtonClose', 'windowButtonMinimize',
-    'windowButtonMaximize', 'themeToggleButton', 'launcherCard',
-    'experienceList', 'skillsGroupList', 'educationList', 'certificationList',
-    'printResumeRoot', 'printName', 'printContactLine',
-  ];
-
-  test('index.html contains all critical DOM element IDs', () => {
-    criticalIds.forEach(id => {
-      expect(indexHtml).toContain(`id="${id}"`);
-    });
+  test('index.html is the exact render of profile-data.js', () => {
+    const { renderAll } = require('../scripts/render.js');
+    expect(renderAll()['index.html']).toBe(indexHtml);
   });
 
-  test('index.html has required meta tags', () => {
-    expect(indexHtml).toContain('og:title');
-    expect(indexHtml).toContain('og:description');
-    expect(indexHtml).toContain('twitter:card');
-    expect(indexHtml).toContain('name="description"');
+  test('404.html is the exact render of the template', () => {
+    const { renderAll } = require('../scripts/render.js');
+    expect(renderAll()['404.html']).toBe(fs.readFileSync('404.html', 'utf8'));
   });
 
-  test('index.html loads main.js as a module', () => {
-    expect(indexHtml).toContain('type="module"');
-    expect(indexHtml).toContain('js/main.js');
+  test('content is present in the static HTML (no JS needed)', () => {
+    expect(indexHtml).toContain(profile.candidateName);
+    expect(indexHtml).toContain(profile.experiences[0].company);
   });
 
-  test('index.html has resume pointer elements', () => {
-    expect(indexHtml).toContain('resume-pointer');
-    expect(indexHtml).toContain('fa-hand-point-right');
-    expect(indexHtml).toContain('fa-hand-point-left');
+  test('index.html makes no third-party requests', () => {
+    expect(indexHtml).not.toMatch(/(?:src|href)="https?:\/\/(?!andreipaciurca\.github\.io|www\.linkedin\.com|github\.com)/);
+    expect(indexHtml).not.toMatch(/fonts\.googleapis|cdnjs|font-awesome/i);
   });
 
-  test('print resume section is present', () => {
-    expect(indexHtml).toContain('print-only');
-    expect(indexHtml).toContain('printResumeRoot');
+  test('index.html exposes no email or phone', () => {
+    expect(indexHtml).not.toMatch(/mailto:|tel:|@[a-z0-9-]+\.[a-z]{2,}/i);
+  });
+
+  test('index.html has required meta tags and loads main.js as a module', () => {
+    ['name="description"', 'property="og:title"', 'property="og:image"', 'rel="canonical"', 'application/ld+json']
+      .forEach((m) => expect(indexHtml).toContain(m));
+    expect(indexHtml).toContain('<script type="module" src="js/main.js"></script>');
+  });
+
+  test('HTML plus CSS stays under the 30 KB budget', () => {
+    expect(Buffer.byteLength(indexHtml)).toBeLessThan(30 * 1024);
   });
 });
 
-// ---------------------------------------------------------------------------
-// Source File Integrity — Pipeline & Workflow
-// ---------------------------------------------------------------------------
 describe('Source File Integrity — Pipeline', () => {
   test('translation module has been removed (no translation.js or translation.ts)', () => {
     expect(fs.existsSync('js/modules/translation.js')).toBe(false);
@@ -303,14 +289,6 @@ describe('Source File Integrity — Pipeline', () => {
     expect(css).toContain('@media print');
   });
 
-  test('style.css resume-pointer has no top offset (hands centered by flexbox)', () => {
-    const css = fs.readFileSync('assets/style.css', 'utf8');
-    // Extract only the .resume-pointer rule block (not child selectors)
-    const match = css.match(/\.resume-pointer\s*\{([^}]+)\}/);
-    expect(match).not.toBeNull();
-    expect(match[1]).not.toContain('top:');
-  });
-
   test('no PDF file exists in repository root', () => {
     const files = fs.readdirSync('.');
     const pdfs = files.filter(f => f.endsWith('.pdf'));
@@ -358,7 +336,6 @@ describe('TypeScript Setup', () => {
     const src = fs.readFileSync('js/modules/types.ts', 'utf8');
     expect(src).toContain('export interface ProfileData');
     expect(src).toContain('export interface Experience');
-    expect(src).toContain('export interface AtsReport');
   });
 
   test('profile-data.d.ts type declaration exists and references ProfileData', () => {
@@ -378,25 +355,24 @@ describe('TypeScript Setup', () => {
     expect(pkg.devDependencies.typescript).toBeDefined();
   });
 
-  test('main.ts exists and imports from modules with .js extensions', () => {
-    const src = fs.readFileSync('js/main.ts', 'utf8');
-    // ES modules for browser need .js import paths even in TypeScript source
-    expect(src).toContain("from './modules/config.js'");
-    expect(src).toContain("from './modules/state.js'");
-    expect(src).toContain("from './modules/dom.js'");
+  test('runtime JS is a single small file with no imports', () => {
+    const src = fs.readFileSync('js/main.js', 'utf8');
+    expect(src).not.toMatch(/^\s*import\s/m);
+    expect(Buffer.byteLength(src)).toBeLessThan(2 * 1024);
   });
 
-  test('state.ts exports AppState interface and trackTimeout function', () => {
-    const src = fs.readFileSync('js/modules/state.ts', 'utf8');
-    expect(src).toContain('AppState');
-    expect(src).toContain('trackTimeout');
-    expect(src).toContain('clearActiveAsyncWork');
+  test('only types.ts remains under js/modules (no runtime modules)', () => {
+    expect(fs.readdirSync('js/modules').sort()).toEqual(['types.js', 'types.ts']);
   });
 
-  test('dom.ts uses typed element accessors (HTMLButtonElement, HTMLAnchorElement)', () => {
-    const src = fs.readFileSync('js/modules/dom.ts', 'utf8');
-    expect(src).toContain('HTMLButtonElement');
-    expect(src).toContain('HTMLAnchorElement');
-    expect(src).toContain('HTMLImageElement');
+  test('ci.yml runs typecheck, build-drift check and tests', () => {
+    expect(ciYml).toContain('npm run typecheck');
+    expect(ciYml).toContain('git status --porcelain -- js/');
+    expect(ciYml).toContain('npm test');
+  });
+
+  test('update workflow serialises runs and re-renders the page', () => {
+    expect(workflowYml).toContain('concurrency:');
+    expect(workflowYml).toContain('node scripts/render.js');
   });
 });

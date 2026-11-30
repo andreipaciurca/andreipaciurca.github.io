@@ -44,6 +44,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: node scripts/update-resume.js
+      - name: Render static pages
+        run: node scripts/render.js
       - name: Health is fresh
         run: node -e "const h=require('./health.json');if(Date.now()-new Date(h.timestamp)>36e5*24)throw new Error('stale health.json')"
       - name: Run Tests
@@ -52,7 +54,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add profile-data.js data/linkedin.json health.json
+          git add profile-data.js data/linkedin.json health.json index.html 404.html sitemap.xml
           if [[ -n $(git status --porcelain) ]]; then
             if git log -1 --pretty=%B | grep -qF "chore: sync profile data"; then
               git commit --amend --no-edit

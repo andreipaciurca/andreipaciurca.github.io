@@ -24,3 +24,5 @@ dist/
 
 # Generated PDFs
 *.pdf
+test-results/
+playwright-report/

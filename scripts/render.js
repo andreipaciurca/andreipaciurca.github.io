@@ -1,0 +1,210 @@
+/**
+ * render.js — profile-data.js + assets/style.css -> index.html, 404.html, sitemap.xml
+ *
+ * Build-time render: the page ships as finished HTML with inline CSS, so there is
+ * no runtime rendering, no third-party request and nothing for crawlers to execute.
+ * Run: node scripts/render.js   (also called by scripts/update-resume.js flow in CI)
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const SITE = 'https://andreipaciurca.github.io';
+
+function loadProfile() {
+  const src = fs.readFileSync(path.join(ROOT, 'profile-data.js'), 'utf8');
+  return JSON.parse(src.split('export const profileData = ')[1].replace(/;\s*$/, ''));
+}
+
+const esc = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+const publicPath = (url) => String(url || '').replace(/^https?:\/\//i, '');
+
+function renderIntro(p) {
+  const [title, ...stack] = p.role.split(' · ');
+  const when = p.availabilityMode === 'notice' ? 'available after 20 working days’ notice' : 'available immediately';
+  return `<header class="intro">
+  <p class="status">Open to work · ${esc(p.location)} · ${esc(p.jobType)} · ${esc(when)}</p>
+  <h1>${esc(p.candidateName)}</h1>
+  <p class="role">${esc(title)}</p>
+  <p class="stack">${esc(stack.join(', '))}</p>
+  <p class="summary">${esc(p.summary)}</p>
+  <ul class="links">
+    <li><a href="${esc(p.contact.linkedinUrl)}" rel="noopener">${esc(publicPath(p.contact.linkedinUrl))}</a></li>
+    <li><a href="${esc(p.contact.githubUrl)}" rel="noopener">${esc(publicPath(p.contact.githubUrl))}</a></li>
+    <li><button type="button" id="print">Save as PDF</button></li>
+  </ul>
+</header>`;
+}
+
+function renderExperience(p) {
+  const items = p.experiences.map((e, i) => `    <article class="role-item${i === 0 ? ' now' : ''}">
+      <h3>${esc(e.title)}, ${esc(e.company)}</h3>
+      <p class="meta">${esc(e.period)}${e.location ? ` · ${esc(e.location)}` : ''}</p>
+      <ul>
+${e.bullets.map((b) => `        <li>${esc(b)}</li>`).join('\n')}
+      </ul>
+    </article>`).join('\n');
+  return `<section aria-labelledby="h-exp">
+  <h2 id="h-exp">Experience</h2>
+  <div>
+${items}
+  </div>
+</section>`;
+}
+
+function renderSkills(p) {
+  const rows = p.skillGroups.map((g) =>
+    `    <dt>${esc(g.label)}</dt>\n    <dd>${esc(g.items.map((i) => i.label).join(', '))}</dd>`).join('\n');
+  return `<section aria-labelledby="h-skills">
+  <h2 id="h-skills">Skills</h2>
+  <dl>
+${rows}
+  </dl>
+</section>`;
+}
+
+function renderEducation(p) {
+  const entries = p.education.map((e) => {
+    const sub = [e.details, e.extra].filter(Boolean).map((s) => `<span>${esc(s)}</span>`).join('');
+    return `    <p class="entry"><strong>${esc(e.title)}</strong>${sub}</p>`;
+  }).join('\n');
+  return `<section aria-labelledby="h-edu">
+  <h2 id="h-edu">Education</h2>
+  <div>
+${entries}
+  </div>
+</section>`;
+}
+
+function renderCerts(p) {
+  const entries = p.certifications.map((c) => {
+    const sub = [c.issuer, c.issued, c.expires].filter(Boolean).join(' · ');
+    return `    <p class="entry"><strong>${esc(c.title)}</strong><span>${esc(sub)}</span></p>`;
+  }).join('\n');
+  return `<section aria-labelledby="h-cert">
+  <h2 id="h-cert">Certifications</h2>
+  <div>
+${entries}
+  </div>
+</section>`;
+}
+
+const THEME_BOOT = `try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`;
+
+function shell({ title, description, css, body, extraHead = '', script = '' }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="${SITE}/">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+${extraHead}<script>${THEME_BOOT}</script>
+<style>
+${css}</style>
+${script}</head>
+<body>
+${body}
+</body>
+</html>
+`;
+}
+
+function buildIndex(p, css) {
+  const description = `${p.role.split(' · ')[0]} — ${p.summary.split('. ')[0]}.`.slice(0, 200);
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: p.candidateName,
+    jobTitle: p.role.split(' · ')[0],
+    url: SITE,
+    sameAs: [p.contact.githubUrl, p.contact.linkedinUrl],
+    description: p.summary,
+    address: { '@type': 'PostalAddress', addressLocality: p.location.split(',')[0], addressCountry: 'RO' },
+  };
+  const title = `${p.candidateName} | ${p.role.split(' · ')[0]}`;
+  const head = `<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${SITE}/">
+<meta property="og:type" content="profile">
+<meta property="og:image" content="${SITE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${SITE}/assets/og.png">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+`;
+  const body = `<div class="page">
+<div class="bar">
+  <span class="prompt">${esc(p.topBar.commandMessage)}</span>
+  <button type="button" id="theme" aria-label="Switch colour theme">Theme</button>
+</div>
+<main>
+${[renderIntro(p), renderExperience(p), renderSkills(p), renderEducation(p), renderCerts(p)].join('\n')}
+</main>
+<footer><span>${esc(p.candidateName)}</span><span>Built from LinkedIn data, refreshed monthly</span></footer>
+</div>`;
+  return shell({
+    title, description, css, body, extraHead: head,
+    script: '<script type="module" src="js/main.js"></script>\n',
+  });
+}
+
+function build404(css) {
+  const body = `<div class="page"><main class="lost">
+<h1>Page not found</h1>
+<p>That address does not exist on this site.</p>
+<p><a href="/">Go to the resume</a></p>
+</main></div>`;
+  return shell({ title: 'Page not found | Andrei-Alexandru Paciurcă', description: 'Page not found.', css, body });
+}
+
+function buildHealth(css) {
+  const body = `<div class="page"><main class="lost">
+<h1>Pipeline health</h1>
+<dl id="h"><dt>Status</dt><dd>loading</dd></dl>
+<p><a href="/">Back to the resume</a></p>
+</main></div>`;
+  const script = `<script>fetch('/health.json').then(function(r){return r.json()}).then(function(h){var d=document.getElementById('h');d.textContent='';[['Status',h.status],['Last sync',h.timestamp],['AI summary',h.gemini?'generated':'curated fallback'],['LinkedIn data',h.apify?'fetched':'cached']].forEach(function(r){var t=document.createElement('dt'),v=document.createElement('dd');t.textContent=r[0];v.textContent=String(r[1]);d.append(t,v)})}).catch(function(){document.getElementById('h').textContent='health.json unavailable'})</script>\n`;
+  return shell({ title: 'Pipeline health | Andrei-Alexandru Paciurcă', description: 'Data pipeline status.', css, body, script });
+}
+
+function buildSitemap() {
+  const today = new Date().toISOString().slice(0, 10);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${SITE}/</loc>
+    <lastmod>${today}</lastmod>
+  </url>
+</urlset>
+`;
+}
+
+function renderAll({ writeSitemap = false } = {}) {
+  const p = loadProfile();
+  const css = fs.readFileSync(path.join(ROOT, 'assets/style.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n{2,}/g, '\n');
+  const out = { 'index.html': buildIndex(p, css), '404.html': build404(css), 'health/index.html': buildHealth(css) };
+  if (writeSitemap) out['sitemap.xml'] = buildSitemap();
+  return out;
+}
+
+module.exports = { renderAll };
+
+if (require.main === module) {
+  const files = renderAll({ writeSitemap: true });
+  for (const [name, content] of Object.entries(files)) {
+    fs.writeFileSync(path.join(ROOT, name), content);
+    console.log(`wrote ${name} (${Buffer.byteLength(content)} bytes)`);
+  }
+}

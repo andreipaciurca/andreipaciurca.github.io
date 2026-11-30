@@ -1,7 +1,7 @@
 # andreipaciurca.github.io
 
 [![CI](https://github.com/andreipaciurca/andreipaciurca.github.io/actions/workflows/update-resume.yml/badge.svg)](https://github.com/andreipaciurca/andreipaciurca.github.io/actions/workflows/update-resume.yml)
-[![Tests](https://img.shields.io/badge/tests-56%20passing-brightgreen)](https://github.com/andreipaciurca/andreipaciurca.github.io/actions)
+[![Tests](https://img.shields.io/badge/tests-unit%20%2B%20e2e-brightgreen)](https://github.com/andreipaciurca/andreipaciurca.github.io/actions)
 [![Health](https://img.shields.io/website?url=https%3A%2F%2Fandreipaciurca.github.io%2Fhealth.json&label=health)](https://andreipaciurca.github.io/health/)
 [![Live Site](https://img.shields.io/badge/live-andreipaciurca.github.io-blue)](https://andreipaciurca.github.io)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
@@ -9,15 +9,16 @@
 
 **Live:** [andreipaciurca.github.io](https://andreipaciurca.github.io)
 
-A terminal-styled, ATS-optimized resume site with a fully automated LinkedIn → Gemini AI → GitHub Pages data pipeline. Written in TypeScript, compiled to native ES Modules — no framework, no bundler.
+A calm, fast, ATS-friendly resume site with an automated LinkedIn → Gemini → GitHub Pages data pipeline. The page is rendered at build time to a single ~14 KB HTML file with inline CSS: no framework, no bundler, no third-party requests, ~1 KB of JavaScript.
 
 ## Features
 
 - **Automated pipeline** — GitHub Actions fetches LinkedIn data via Apify, summarizes it with Google Gemini Flash (latest), and redeploys on every push or monthly cron.
 - **Curated fallback content** — hand-crafted experience bullets and summary are used when AI output fails quality checks, so the site never shows raw data.
-- **Terminal UI** — modular TypeScript with a CLI aesthetic, 3D profile photo flip (Braille ASCII art), and typewriter animations.
-- **ATS-optimized print layout** — dedicated print layout with automatic overflow detection and a heuristic quality score (0–100); Harvard style, single-column, Arial font.
-- **Dark / Light mode** — CSS variable–driven theming, no JS involved for the color switch.
+- **Static by design** — `scripts/render.js` turns `profile-data.js` into `index.html`, `404.html` and `health/index.html`. Content works without JavaScript; JS only toggles the theme and opens the print dialog.
+- **One-page print layout** — a `@media print` stylesheet (Arial, single column) fits the resume on one A4 page; "Save as PDF" uses the browser print dialog.
+- **Dark / light** — follows the system setting; the toggle is remembered.
+- **Privacy** — no email or phone is published; contact is via LinkedIn and GitHub.
 - **Type-safe codebase** — full TypeScript strict mode, shared interfaces in `js/modules/types.ts`, declaration file for the auto-generated data module.
 
 ## Architecture
@@ -29,22 +30,14 @@ A terminal-styled, ATS-optimized resume site with a fully automated LinkedIn →
 assets/
   style.css               # All site styles — theme variables, layout, print rules
   favicon.png             # Site icon
-  profile-photo.jpg       # Profile photo (used for ASCII art generation + OG image)
+  og.png                  # Social preview image
 
 scripts/
   update-resume.js        # Pipeline: LinkedIn JSON → Gemini → profile-data.js
 
 js/
-  main.ts                 # Application entry point, event wiring
+  main.ts                 # Only runtime script: theme toggle + print
   modules/
-    types.ts              # Shared TypeScript interfaces (ProfileData, Experience, AtsReport…)
-    config.ts             # UI text constants, print strategy steps
-    state.ts              # AppState interface + animation handle tracking
-    dom.ts                # Typed DOM element references (HTMLButtonElement, etc.)
-    utils.ts              # Pure utility functions (escape, truncate, URL validation)
-    ui.ts                 # Animations, Braille ASCII art generation, typewriter
-    renderer.ts           # Pure HTML string builders for each content section
-    print.ts              # ATS print layout, overflow strategy, heuristic scoring
 
 tests/
   resume.spec.js          # Jest unit tests (56 tests across 6 suites)
