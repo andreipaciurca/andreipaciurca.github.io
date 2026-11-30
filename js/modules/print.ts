@@ -16,8 +16,6 @@ import {
   countWords,
   extractPublicPath,
   toSafeExternalUrl,
-  isLikelyEmailAddress,
-  isLikelyPhoneNumber,
 } from './utils.js';
 
 interface PrintResumeOptions {
@@ -48,8 +46,6 @@ function buildPrintResumePayload(options: PrintResumeOptions): PrintResumeData {
   const githubPath   = extractPublicPath(toSafeExternalUrl(profileData.contact.githubUrl));
   const printContactLine = [
     profileData.location,
-    profileData.contact.email,
-    profileData.contact.phone,
     linkedinPath,
     githubPath,
   ].filter(Boolean).join(' | ');
@@ -171,14 +167,6 @@ export function buildAtsHeuristicReport(printPayload: PrintPayload, fitsOnePage:
   const criticalIssues: string[] = [];
   const warnings: string[] = [];
 
-  if (!isLikelyEmailAddress(profileData.contact.email)) {
-    criticalIssues.push('Email is missing or invalid.');
-    score -= 18;
-  }
-  if (!isLikelyPhoneNumber(profileData.contact.phone)) {
-    criticalIssues.push('Phone number is missing or invalid.');
-    score -= 18;
-  }
   if (printPayload.experienceCount < 2) {
     warnings.push('At least two experience entries are recommended for ATS confidence.');
     score -= 8;

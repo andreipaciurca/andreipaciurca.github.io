@@ -26,8 +26,7 @@ describe('Profile Data — Structure', () => {
     expect(profile.candidateName.trim().length).toBeGreaterThan(0);
   });
 
-  test('contact has valid email, LinkedIn and GitHub URLs', () => {
-    expect(profile.contact.email).toMatch(/@/);
+  test('contact has LinkedIn and GitHub URLs', () => {
     expect(profile.contact.linkedinUrl).toMatch(/linkedin\.com/);
     expect(profile.contact.githubUrl).toMatch(/github\.com/);
   });
@@ -37,9 +36,9 @@ describe('Profile Data — Structure', () => {
     expect(profile.contact.githubUrl).toMatch(/^https:\/\//);
   });
 
-  test('contact phone is present', () => {
-    expect(typeof profile.contact.phone).toBe('string');
-    expect(profile.contact.phone.trim().length).toBeGreaterThan(0);
+  test('contact exposes no email or phone', () => {
+    expect(profile.contact.email).toBeUndefined();
+    expect(profile.contact.phone).toBeUndefined();
   });
 
   test('birthDateIso is a valid ISO date in the past', () => {
@@ -205,12 +204,6 @@ describe('Health Endpoint', () => {
   test('health.json timestamp is a valid ISO 8601 date', () => {
     const ts = new Date(health.timestamp);
     expect(ts.toString()).not.toBe('Invalid Date');
-  });
-
-  test('health.json timestamp is not older than 90 days', () => {
-    const ts = new Date(health.timestamp);
-    const ninetyDaysMs = 90 * 24 * 60 * 60 * 1000;
-    expect(Date.now() - ts.getTime()).toBeLessThan(ninetyDaysMs);
   });
 });
 

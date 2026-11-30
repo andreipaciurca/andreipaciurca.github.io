@@ -11,8 +11,6 @@ import { profileData } from '../profile-data.js';
 import {
   calculateAgeYears,
   formatYearMonth,
-  toSafeMailtoUrl,
-  toSafeTelUrl,
   toSafeExternalUrl,
   extractPublicPath,
 } from './modules/utils.js';
@@ -92,15 +90,9 @@ function renderPage(): void {
   dom.heroRole.textContent      = profileData.role;
   typeTextInDuration(dom.heroSummary, profileData.summary, 2500);
 
-  const safeMailto    = toSafeMailtoUrl(profileData.contact.email);
-  const safePhone     = toSafeTelUrl(profileData.contact.phone);
   const safeLinkedin  = toSafeExternalUrl(profileData.contact.linkedinUrl);
   const safeGithub    = toSafeExternalUrl(profileData.contact.githubUrl);
 
-  setAnchorHref(dom.emailLink,    safeMailto);
-  dom.emailValue.textContent = profileData.contact.email;
-  setAnchorHref(dom.phoneLink,    safePhone);
-  dom.phoneValue.textContent = profileData.contact.phone;
   setAnchorHref(dom.linkedinLink, safeLinkedin);
   dom.linkedinValue.textContent = extractPublicPath(safeLinkedin);
   setAnchorHref(dom.githubLink,   safeGithub);

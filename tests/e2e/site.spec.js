@@ -60,7 +60,6 @@ test.describe('Content Rendering', () => {
   });
 
   test('contact links are present and not empty', async ({ page }) => {
-    await expect(page.locator('#emailValue')).not.toBeEmpty();
     await expect(page.locator('#linkedinValue')).not.toBeEmpty();
     await expect(page.locator('#githubValue')).not.toBeEmpty();
   });
