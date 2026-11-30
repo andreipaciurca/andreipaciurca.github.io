@@ -25,8 +25,9 @@ const publicPath = (url) => String(url || '').replace(/^https?:\/\//i, '');
 function renderIntro(p) {
   const [title, ...stack] = p.role.split(' · ');
   const when = p.availabilityMode === 'notice' ? 'available after 20 working days’ notice' : 'available immediately';
+  const type = p.jobType.replace(/\s*\/\s*/g, ' or ').toLowerCase();
   return `<header class="intro">
-  <p class="status">Open to work · ${esc(p.location)} · ${esc(p.jobType)} · ${esc(when)}</p>
+  <p class="status">Open to new roles. Based in ${esc(p.location)}. ${esc(type.charAt(0).toUpperCase() + type.slice(1))}, ${esc(when)}.</p>
   <h1>${esc(p.candidateName)}</h1>
   <p class="role">${esc(title)}</p>
   <p class="stack">${esc(stack.join(', '))}</p>
@@ -42,7 +43,7 @@ function renderIntro(p) {
 function renderExperience(p) {
   const items = p.experiences.map((e, i) => `    <article class="role-item${i === 0 ? ' now' : ''}">
       <h3>${esc(e.title)}, ${esc(e.company)}</h3>
-      <p class="meta">${esc(e.period)}${e.location ? ` · ${esc(e.location)}` : ''}</p>
+      <p class="meta">${esc(e.period.replace(' - ', ' – '))}${e.location ? `, ${esc(e.location)}` : ''}</p>
       <ul>
 ${e.bullets.map((b) => `        <li>${esc(b)}</li>`).join('\n')}
       </ul>
@@ -68,7 +69,7 @@ ${rows}
 
 function renderEducation(p) {
   const entries = p.education.map((e) => {
-    const sub = [e.details, e.extra].filter(Boolean).map((s) => `<span>${esc(s)}</span>`).join('');
+    const sub = [e.details, e.extra].filter(Boolean).map((s) => `<span>${esc(s.replace(/ \| /g, ', '))}</span>`).join('');
     return `    <p class="entry"><strong>${esc(e.title)}</strong>${sub}</p>`;
   }).join('\n');
   return `<section aria-labelledby="h-edu">
@@ -79,9 +80,18 @@ ${entries}
 </section>`;
 }
 
+const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+/** "Expires Oct 2025" -> "Expired Oct 2025" once that month has passed. */
+function expiry(text, now = new Date()) {
+  const m = /^Expires\s+([A-Za-z]{3})\w*\s+(\d{4})$/.exec(text || '');
+  if (!m) return text || '';
+  const end = new Date(Number(m[2]), MONTHS.indexOf(m[1].toLowerCase()) + 1, 1);
+  return end <= now ? text.replace(/^Expires/, 'Expired') : text;
+}
+
 function renderCerts(p) {
   const entries = p.certifications.map((c) => {
-    const sub = [c.issuer, c.issued, c.expires].filter(Boolean).join(' · ');
+    const sub = [c.issuer, c.issued, expiry(c.expires)].filter(Boolean).join(', ');
     return `    <p class="entry"><strong>${esc(c.title)}</strong><span>${esc(sub)}</span></p>`;
   }).join('\n');
   return `<section aria-labelledby="h-cert">

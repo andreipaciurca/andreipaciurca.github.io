@@ -67,14 +67,12 @@ export interface PrintResumeConfig {
 
 export interface ProfileData {
   availabilityMode: 'immediate' | 'notice';
-  birthDateIso: string;
   candidateName: string;
   role: string;
   summary: string;
   statusLine: string;
   location: string;
   jobType: string;
-  driversLicense: string;
   profileInitials: string;
   profilePictureUrl: string;
   contact: Contact;

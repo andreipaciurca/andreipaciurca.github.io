@@ -42,10 +42,9 @@ describe('Profile Data — Structure', () => {
     expect(profile.contact.phone).toBeUndefined();
   });
 
-  test('birthDateIso is a valid ISO date in the past', () => {
-    const d = new Date(profile.birthDateIso);
-    expect(d.toString()).not.toBe('Invalid Date');
-    expect(d.getTime()).toBeLessThan(Date.now());
+  test('personal data is not published (email, phone, birth date, licence)', () => {
+    ['email', 'phone'].forEach((k) => expect(profile.contact[k]).toBeUndefined());
+    ['birthDateIso', 'driversLicense'].forEach((k) => expect(profile[k]).toBeUndefined());
   });
 
   test('availabilityMode is a known value', () => {
