@@ -25,8 +25,8 @@ test.describe('Content', () => {
   });
 
   test('links point to LinkedIn and GitHub; no email or phone is exposed', async ({ page }) => {
-    await expect(page.locator('a[href*="linkedin.com/in/"]')).toBeVisible();
-    await expect(page.locator('a[href*="github.com/"]')).toBeVisible();
+    await expect(page.locator('.links a[href*="linkedin.com/in/"]')).toBeVisible();
+    await expect(page.locator('.links a[href*="github.com/"]')).toBeVisible();
     await expect(page.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
   });
 

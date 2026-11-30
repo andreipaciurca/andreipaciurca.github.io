@@ -161,7 +161,8 @@ function buildIndex(p, css) {
   <nav aria-label="Sections"><a href="#experience">Experience</a><a href="#background">Background</a></nav>
   <div class="actions">
     <button type="button" id="theme" aria-label="Switch colour theme">Theme</button>
-    <button type="button" id="print" class="solid">Save as PDF</button>
+    <button type="button" id="print">Save as PDF</button>
+    <a class="cta" href="${esc(p.contact.linkedinUrl)}" rel="noopener">Message on LinkedIn</a>
   </div>
 </div></header>
 <main>
