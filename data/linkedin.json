@@ -54,6 +54,32 @@
         "description": "During this period I've managed to:\n- define the SW and HW requirements based on mentor's input\n- buid an IoT project using RaspBerry Pi Zero W and Flask framework from Python throughout the entire period of Summer Practice 2020 \n- gain experience with agile methodology\n- make improvements upon a chrome extension written in jQuery\n- write a simple HTTP server in C/C++ for test purposes\n- learn about and write some unit tests in Google Test Framework"
       }
     ],
-    "certifications": []
+    "certifications": [
+      {
+        "title": "STACKIT Partner Fundamentals",
+        "issuedBy": "STACKIT",
+        "issuedAt": "Jul 2026"
+      },
+      {
+        "title": "Oracle Certified Associate, Java SE 8 Programmer",
+        "issuedBy": "Oracle",
+        "issuedAt": "Feb 2025"
+      },
+      {
+        "title": "Database Design and Programming with SQL",
+        "issuedBy": "Oracle",
+        "issuedAt": "May 2017"
+      },
+      {
+        "title": "European Computer Driving Licence",
+        "issuedBy": "ECDL / ICDL Certification",
+        "issuedAt": "Nov 2014"
+      },
+      {
+        "title": "AWS Certified Cloud Practitioner",
+        "issuedBy": "Amazon Web Services (AWS)",
+        "issuedAt": "Oct 2022 · Expired Oct 2025"
+      }
+    ]
   }
 ]

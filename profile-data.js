@@ -7,7 +7,7 @@ export const profileData = {
   "jobType": "Full-time / Remote",
   "role": "Senior Java Engineer · Backend & Cloud Data Platforms · Kafka · Spark · AWS · Microservices",
   "statusLine": "ACTIVE CANDIDATE · OPEN TO WORK",
-  "summary": "Senior Software Engineer building systems that handle complexity, scale, and real-world constraints — from embedded automotive C/C++ to cloud-native distributed pipelines using AWS, Kafka, and Spark. Focused on reliable data flows, complex business logic, and performance under real production load.",
+  "summary": "I architect and deliver scalable enterprise systems that solve complex business challenges. I leverage Java, AWS, event-driven architectures, and AI to build robust cloud solutions.",
   "activityMessages": [
     "Analyzing production constraints and engineering trade-offs...",
     "Compiling a concise impact report for distributed data pipelines...",
@@ -146,9 +146,8 @@ export const profileData = {
       "period": "May 2024 - Present",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Designed and maintained distributed data pipelines processing millions of events daily for a major Norwegian banking platform using Kafka, AWS Glue, and Spark — implementing financial business logic and optimising for production reliability.",
-        "Built scalable Python data pipelines and reusable Terraform infrastructure for an enterprise automotive analytics platform in Germany.",
-        "Contributed to system design decisions, production debugging, performance tuning, mentoring, and code reviews across cross-functional teams.",
+        "Engineered distributed data pipelines processing millions of daily events using Java, Kafka, AWS, and Spark for enterprise banking",
+        "Built scalable cloud analytics infrastructure using Python, AWS, and Terraform to optimize production data performance",
         "Delivered two projects integrating AI, working with Python, Databricks and Azure."
       ]
     },
@@ -158,8 +157,8 @@ export const profileData = {
       "period": "Aug 2022 - May 2024",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Built an NHS eCommerce platform from scratch using Java 17, Micronaut, and JUnit, delivering production microservices for UK public healthcare.",
-        "Worked on the UK Home Office platform across platform support and new feature delivery using Scala, Java, Python, Groovy, and Bash in a multicultural Agile team."
+        "Engineered core backend functionalities for the UK Government HomeOffice using Scala, Java, and Python to improve platform performance.",
+        "Delivered a greenfield eCommerce platform for the NHS utilizing Java 17 and Micronaut, ensuring high code quality with JUnit testing."
       ]
     },
     {
@@ -168,8 +167,9 @@ export const profileData = {
       "period": "Jul 2021 - Jul 2022",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Developed embedded C software for automotive ECUs on single and multicore microcontrollers under ISO 26262 functional safety requirements and AUTOSAR architecture.",
-        "Wrote unit tests using Tessy and PTU frameworks following MISRA C 2012 and ASPICE process standards."
+        "Engineered ISO 26262 compliant embedded C software for multi-core microcontrollers utilizing AUTOSAR architecture and ETAS RTA-OS.",
+        "Executed rigorous unit testing using Tessy and IBM PTU scripts while adhering to MISRA C 2012 standards to ensure functional safety.",
+        "Delivered high-quality automotive solutions following ASPICE processes, managing workflows through Jira, GitHub, and Gerrit."
       ]
     },
     {
@@ -178,8 +178,9 @@ export const profileData = {
       "period": "Jul 2020 - Jul 2021",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Built an end-to-end IoT project using Raspberry Pi Zero W and Python Flask, including a C/C++ HTTP server and a jQuery Chrome extension, as a solo Summer Practice project.",
-        "Wrote unit tests with Google Test Framework and gained practical experience with Agile methodology and code review workflows."
+        "Engineered a Python and Flask-based IoT system on Raspberry Pi Zero W during a summer practice program",
+        "Improved a jQuery-based Chrome extension to enhance functionality and user experience",
+        "Developed a custom C/C++ HTTP test server and implemented unit tests using Google Test Framework"
       ]
     }
   ],
@@ -199,35 +200,35 @@ export const profileData = {
   ],
   "certifications": [
     {
-      "title": "STACKIT certification",
+      "title": "STACKIT Partner Fundamentals",
       "issuer": "STACKIT",
-      "issued": "",
+      "issued": "Jul 2026",
       "iconClass": "fa-solid fa-certificate"
     },
     {
       "title": "Oracle Certified Associate, Java SE 8 Programmer",
       "issuer": "Oracle",
-      "issued": "Issued Feb 2025",
-      "iconClass": "fa-solid fa-certificate"
-    },
-    {
-      "title": "AWS Certified Cloud Practitioner",
-      "issuer": "Amazon Web Services (AWS)",
-      "issued": "Issued Oct 2022",
-      "expires": "Expires Oct 2025",
+      "issued": "Feb 2025",
       "iconClass": "fa-solid fa-certificate"
     },
     {
       "title": "Database Design and Programming with SQL",
       "issuer": "Oracle",
-      "issued": "Issued May 2017",
+      "issued": "May 2017",
       "iconClass": "fa-solid fa-certificate"
     },
     {
       "title": "European Computer Driving Licence",
-      "issuer": "ICDL Certification",
-      "issued": "Issued Nov 2014",
+      "issuer": "ECDL / ICDL Certification",
+      "issued": "Nov 2014",
       "iconClass": "fa-solid fa-certificate"
+    },
+    {
+      "title": "AWS Certified Cloud Practitioner",
+      "issuer": "Amazon Web Services (AWS)",
+      "issued": "Oct 2022",
+      "iconClass": "fa-solid fa-certificate",
+      "expires": "Expires Oct 2025"
     }
   ]
 };
