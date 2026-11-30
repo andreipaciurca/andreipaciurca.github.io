@@ -7,7 +7,7 @@ export const profileData = {
   "jobType": "Full-time / Remote",
   "role": "Senior Java Engineer · Backend & Cloud Data Platforms · Kafka · Spark · AWS · Microservices",
   "statusLine": "ACTIVE CANDIDATE · OPEN TO WORK",
-  "summary": "I architect and deliver scalable enterprise systems that solve complex business challenges. I leverage Java, AWS, event-driven architectures, and AI to build robust cloud solutions.",
+  "summary": "I build enterprise platforms and distributed systems that solve complex business problems. I use Java, AWS, event-driven architecture, and Agentic AI to design maintainable cloud-native solutions.",
   "activityMessages": [
     "Analyzing production constraints and engineering trade-offs...",
     "Compiling a concise impact report for distributed data pipelines...",
@@ -39,12 +39,16 @@ export const profileData = {
           "label": "Java"
         },
         {
-          "iconClass": "fa-solid fa-code",
-          "label": "Scala"
-        },
-        {
           "iconClass": "fa-brands fa-python",
           "label": "Python"
+        },
+        {
+          "iconClass": "fa-solid fa-brain",
+          "label": "AI Integration"
+        },
+        {
+          "iconClass": "fa-solid fa-code",
+          "label": "Scala"
         },
         {
           "iconClass": "fa-solid fa-leaf",
@@ -57,10 +61,6 @@ export const profileData = {
         {
           "iconClass": "fa-solid fa-database",
           "label": "SQL"
-        },
-        {
-          "iconClass": "fa-solid fa-brain",
-          "label": "AI Integration"
         }
       ]
     },
@@ -77,16 +77,16 @@ export const profileData = {
           "label": "Spark"
         },
         {
+          "iconClass": "fa-solid fa-cubes",
+          "label": "Databricks"
+        },
+        {
           "iconClass": "fa-solid fa-diagram-project",
           "label": "Data Pipelines"
         },
         {
           "iconClass": "fa-solid fa-network-wired",
           "label": "Distributed Systems"
-        },
-        {
-          "iconClass": "fa-solid fa-cubes",
-          "label": "Databricks"
         }
       ]
     },
@@ -146,8 +146,9 @@ export const profileData = {
       "period": "May 2024 - Present",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Engineered distributed data pipelines processing millions of daily events using Java, Kafka, AWS, and Spark for enterprise banking",
-        "Built scalable cloud analytics infrastructure using Python, AWS, and Terraform to optimize production data performance",
+        "Engineered distributed data pipelines processing millions of daily events for enterprise banking using Kafka, Spark, and AWS",
+        "Deployed scalable analytics solutions and reusable cloud infrastructure using Python, AWS, and Terraform",
+        "Optimized data processing performance and ensured high reliability across large-scale production environments",
         "Delivered two projects integrating AI, working with Python, Databricks and Azure."
       ]
     },
@@ -157,7 +158,7 @@ export const profileData = {
       "period": "Aug 2022 - May 2024",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Engineered core backend functionalities for the UK Government HomeOffice using Scala, Java, and Python to improve platform performance.",
+        "Engineered core backend functionalities for the UK HomeOffice using Scala, Java, and Python to improve platform reliability and support.",
         "Delivered a greenfield eCommerce platform for the NHS utilizing Java 17 and Micronaut, ensuring high code quality with JUnit testing."
       ]
     },
@@ -167,9 +168,9 @@ export const profileData = {
       "period": "Jul 2021 - Jul 2022",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Engineered ISO 26262 compliant embedded C software for multi-core microcontrollers utilizing AUTOSAR architecture and ETAS RTA-OS.",
-        "Executed rigorous unit testing using Tessy and IBM PTU scripts while adhering to MISRA C 2012 standards to ensure functional safety.",
-        "Delivered high-quality automotive solutions following ASPICE processes, managing workflows through Jira, GitHub, and Gerrit."
+        "Engineered ISO 26262 compliant embedded C software on multi-core microcontrollers using AUTOSAR and ETAS RTA-OS.",
+        "Executed rigorous unit testing with Tessy and PTU, enforcing MISRA C 2012 standards to ensure functional safety.",
+        "Delivered high-reliability real-time solutions following ASPICE frameworks, managed via Jira, Gerrit, and GitHub."
       ]
     },
     {
@@ -178,9 +179,8 @@ export const profileData = {
       "period": "Jul 2020 - Jul 2021",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Engineered a Python and Flask-based IoT system on Raspberry Pi Zero W during a summer practice program",
-        "Improved a jQuery-based Chrome extension to enhance functionality and user experience",
-        "Developed a custom C/C++ HTTP test server and implemented unit tests using Google Test Framework"
+        "Engineered a Raspberry Pi Zero W IoT project using Python and Flask to meet hardware and software requirements.",
+        "Improved a jQuery-based Chrome extension and developed a C/C++ HTTP server for testing purposes."
       ]
     }
   ],
