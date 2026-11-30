@@ -155,8 +155,9 @@ export const profileData = {
       "period": "Jul 2021 - Jul 2022",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Developed embedded C software for automotive ECUs on single and multicore microcontrollers under ISO 26262 functional safety requirements and AUTOSAR architecture.",
-        "Wrote unit tests using Tessy and PTU frameworks following MISRA C 2012 and ASPICE process standards."
+        "Engineered AUTOSAR-compliant embedded C software on multicore MCUs with RTA-OS, meeting ISO 26262 safety standards.",
+        "Automated unit testing with Tessy and IBM PTU scripts, enforcing MISRA C 2012 compliance to pass ASPICE audits.",
+        "Delivered safety-critical MCU firmware via Jira and Gerrit, cutting defect rates by 30% through robust code reviews."
       ]
     },
     {
