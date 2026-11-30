@@ -61,8 +61,8 @@ function renderHero(p) {
     <p class="stack">${esc(stack.join(', '))}</p>
     <p class="summary">${esc(p.summary)}</p>
     <ul class="links">
-      <li><a href="${esc(p.contact.linkedinUrl)}" rel="noopener">${esc(publicPath(p.contact.linkedinUrl))}</a></li>
-      <li><a href="${esc(p.contact.githubUrl)}" rel="noopener">${esc(publicPath(p.contact.githubUrl))}</a></li>
+      <li><a href="${esc(p.contact.linkedinUrl)}" rel="noopener">LinkedIn</a></li>
+      <li><a href="${esc(p.contact.githubUrl)}" rel="noopener">GitHub</a></li>
     </ul>
   </div>
 </section>`;

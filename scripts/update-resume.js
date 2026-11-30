@@ -33,7 +33,7 @@ const FALLBACK_SUMMARY =
   'Earlier work was embedded automotive C and C++. Now adding AI to production data platforms with Python, Databricks and Azure.';
 
 // Words that make a summary read as boilerplate; a summary containing one is rejected.
-const SUMMARY_BANNED = /\b(leverag\w*|robust|passionate|cutting[- ]edge|synerg\w*|spearhead\w*|architect and deliver|seamless\w*|holistic|game[- ]chang\w*|innovative|world-class)\b/i;
+const SUMMARY_BANNED = /\b(leverag\w*|robust|passionate|cutting[- ]edge|synerg\w*|spearhead\w*|architect and deliver|seamless\w*|holistic|game[- ]chang\w*|innovative|world-class)\b|solv\w* complex|complex business|enterprise (platform|system|solution)s?|cloud-native solutions/i;
 
 // Facts the owner supplied that must survive every refresh, whatever LinkedIn or Gemini return.
 const CURRENT_ROLE_EXTRA_BULLET = 'Delivered two projects integrating AI, working with Python, Databricks and Azure.';
@@ -210,7 +210,8 @@ REQUIREMENTS:
 - Sentence 1: core identity / what you build
 - Sentence 2: tech stack and domain focus
 - Plain, concrete verbs; name the actual systems and tools; include a number only if the text contains one
-- Never use the words: leverage, robust, passionate, cutting-edge, seamless, innovative, architect and deliver
+- Never use: leverage, robust, passionate, cutting-edge, seamless, innovative, architect and deliver, 'complex business problems', 'enterprise platforms/systems/solutions', 'cloud-native solutions'
+- Name concrete systems, e.g. Kafka, Spark, banking event pipelines, Databricks, Azure
 - Write in first person without starting "I am"; under 250 characters total, NO newlines
 
 About:
