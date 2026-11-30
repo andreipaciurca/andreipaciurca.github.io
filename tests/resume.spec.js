@@ -207,6 +207,22 @@ describe('Source File Integrity — index.html', () => {
     expect(renderAll()['index.html']).toBe(indexHtml);
   });
 
+  test('health/index.html is the exact render of health.json', () => {
+    const { renderAll } = require('../scripts/render.js');
+    expect(renderAll()['health/index.html']).toBe(fs.readFileSync('health/index.html', 'utf8'));
+  });
+
+  test('no tracked publication file contains an email address or phone number', () => {
+    const { execSync } = require('child_process');
+    const files = execSync('git ls-files', { encoding: 'utf8' }).split('\n')
+      .filter((f) => /\.(html|js|json|md|xml|txt|css|yml)$/.test(f) && !/^(package-lock\.json|tests\/|node_modules\/)/.test(f) && fs.existsSync(f));
+    const offenders = files.filter((f) => {
+      const t = fs.readFileSync(f, 'utf8');
+      return /[\w.+-]+@(?!users\.noreply\.github\.com|example\.)[\w-]+\.[A-Za-z]{2,}/.test(t) || /\+40\d{8,}/.test(t);
+    });
+    expect(offenders).toEqual([]);
+  });
+
   test('404.html is the exact render of the template', () => {
     const { renderAll } = require('../scripts/render.js');
     expect(renderAll()['404.html']).toBe(fs.readFileSync('404.html', 'utf8'));
@@ -273,9 +289,11 @@ describe('Source File Integrity — Pipeline', () => {
     expect(workflowYml).toContain('APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}');
   });
 
-  test('workflow uses amend-on-cron strategy to keep history flat', () => {
+  test('workflow amends only bot sync commits and retries after a rebase', () => {
     expect(workflowYml).toContain('--amend');
-    expect(workflowYml).toContain('--force');
+    expect(workflowYml).toContain('--force-with-lease');
+    expect(workflowYml).toContain('git rebase origin/master');
+    expect(workflowYml).toContain('github-actions[bot]');
   });
 
   test('workflow uses actions/checkout@v4 and setup-node@v4', () => {

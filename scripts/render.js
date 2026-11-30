@@ -87,16 +87,18 @@ ${entries}
 
 const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 /** "Expires Oct 2025" -> "Expired Oct 2025" once that month has passed. */
-function expiry(text, now = new Date()) {
+function expiry(text, now) {
   const m = /^Expires\s+([A-Za-z]{3})\w*\s+(\d{4})$/.exec(text || '');
   if (!m) return text || '';
-  const end = new Date(Number(m[2]), MONTHS.indexOf(m[1].toLowerCase()) + 1, 1);
+  const month = MONTHS.indexOf(m[1].toLowerCase());
+  if (month < 0) return text;
+  const end = new Date(Number(m[2]), month + 1, 1);
   return end <= now ? text.replace(/^Expires/, 'Expired') : text;
 }
 
-function renderCerts(p) {
+function renderCerts(p, now) {
   const entries = p.certifications.map((c) => {
-    const sub = [c.issuer, c.issued, expiry(c.expires)].filter(Boolean).join(', ');
+    const sub = [c.issuer, c.issued, expiry(c.expires, now)].filter(Boolean).join(', ');
     return `    <p class="entry"><strong>${esc(c.title)}</strong><span>${esc(sub)}</span></p>`;
   }).join('\n');
   return `<div class="col">
@@ -130,7 +132,7 @@ ${body}
 `;
 }
 
-function buildIndex(p, css) {
+function buildIndex(p, css, now) {
   const description = `${p.role.split(' · ')[0]} — ${p.summary.split('. ')[0]}.`.slice(0, 200);
   const ld = {
     '@context': 'https://schema.org',
@@ -172,7 +174,7 @@ ${renderExperience(p)}
   <div class="wrap">
     <h2 id="h-bg">Background</h2>
     <div class="cols">
-${[renderSkills(p), `<div class="stack-col">${renderEducation(p)}${renderCerts(p)}</div>`].join('\n')}
+${[renderSkills(p), `<div class="stack-col">${renderEducation(p)}${renderCerts(p, now)}</div>`].join('\n')}
     </div>
   </div>
 </section>
@@ -193,33 +195,53 @@ function build404(css) {
   return shell({ title: 'Page not found | Andrei-Alexandru Paciurcă', description: 'Page not found.', css, body });
 }
 
-function buildHealth(css) {
+function buildHealth(css, health) {
+  const rows = [
+    ['Status', health.status],
+    ['Last sync', health.timestamp],
+    ['AI summary', health.gemini ? 'generated' : 'curated fallback'],
+    ['LinkedIn data', health.apify ? 'fetched this run' : 'cached'],
+  ].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   const body = `<main class="lost wrap">
 <h1>Pipeline health</h1>
-<dl id="h"><dt>Status</dt><dd>loading</dd></dl>
+<dl>${rows}</dl>
 <p><a href="/">Back to the resume</a></p>
 </main>`;
-  const script = `<script>fetch('/health.json').then(function(r){return r.json()}).then(function(h){var d=document.getElementById('h');d.textContent='';[['Status',h.status],['Last sync',h.timestamp],['AI summary',h.gemini?'generated':'curated fallback'],['LinkedIn data',h.apify?'fetched':'cached']].forEach(function(r){var t=document.createElement('dt'),v=document.createElement('dd');t.textContent=r[0];v.textContent=String(r[1]);d.append(t,v)})}).catch(function(){document.getElementById('h').textContent='health.json unavailable'})</script>\n`;
-  return shell({ title: 'Pipeline health | Andrei-Alexandru Paciurcă', description: 'Data pipeline status.', css, body, script });
+  return shell({ title: 'Pipeline health | Andrei-Alexandru Paciurcă', description: 'Data pipeline status.', css, body });
 }
 
 function buildSitemap() {
-  const today = new Date().toISOString().slice(0, 10);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>${SITE}/</loc>
-    <lastmod>${today}</lastmod>
   </url>
 </urlset>
 `;
 }
 
+function assertUrl(url, host) {
+  const u = new URL(url);
+  if (u.protocol !== 'https:' || !(u.hostname === host || u.hostname.endsWith('.' + host))) {
+    throw new Error(`Refusing to render URL outside ${host}: ${url}`);
+  }
+}
+
 function renderAll({ writeSitemap = false } = {}) {
   const p = loadProfile();
+  assertUrl(p.contact.linkedinUrl, 'linkedin.com');
+  assertUrl(p.contact.githubUrl, 'github.com');
+  if (!/^assets\/[\w.-]+$/.test(p.profilePictureUrl)) throw new Error('profilePictureUrl must be a local assets/ file');
+  const health = JSON.parse(fs.readFileSync(path.join(ROOT, 'health.json'), 'utf8'));
+  // Reference date for time-dependent labels: the last pipeline run, so renders are reproducible.
+  const now = new Date(health.timestamp);
   const css = fs.readFileSync(path.join(ROOT, 'assets/style.css'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n{2,}/g, '\n');
-  const out = { 'index.html': buildIndex(p, css), '404.html': build404(css), 'health/index.html': buildHealth(css) };
+  const out = {
+    'index.html': buildIndex(p, css, now),
+    '404.html': build404(css),
+    'health/index.html': buildHealth(css, health),
+  };
   if (writeSitemap) out['sitemap.xml'] = buildSitemap();
   return out;
 }

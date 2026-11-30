@@ -189,6 +189,14 @@ ${text.substring(0, 1500)}`;
 const LINKEDIN_STRIP_KEYS = new Set([
   'moreProfiles', 'receivedRecommendations', 'photo', 'profilePicture', 'coverPicture'
 ]);
+// Only these fields are ever written to data/linkedin.json (allowlist: new Apify fields,
+// including contact data such as emails or phone numbers, are dropped by default).
+const LINKEDIN_KEEP_KEYS = new Set([
+  'firstName', 'lastName', 'headline', 'about', 'experience', 'education', 'certifications',
+  'skills', 'location', 'publicIdentifier', 'linkedinUrl'
+]);
+// Personal data that must never be published, in any generated file.
+const PRIVATE_PROFILE_KEYS = ['email', 'emails', 'phone', 'phones', 'birthDateIso', 'driversLicense'];
 
 async function run() {
   const allProfiles = JSON.parse(fs.readFileSync('data/linkedin.json', 'utf8'));
@@ -196,7 +204,7 @@ async function run() {
 
   // Strip unwanted fields before any processing or writing.
   const linkedinData = raw
-    ? Object.fromEntries(Object.entries(raw).filter(([k]) => !LINKEDIN_STRIP_KEYS.has(k)))
+    ? Object.fromEntries(Object.entries(raw).filter(([k]) => LINKEDIN_KEEP_KEYS.has(k) && !LINKEDIN_STRIP_KEYS.has(k)))
     : null;
 
   // apify: true only when a fresh LinkedIn fetch actually returned data this run.
@@ -205,7 +213,8 @@ async function run() {
     status: 'ok',
     timestamp: new Date().toISOString(),
     gemini: false,
-    apify: !!process.env.APIFY_TOKEN && !!linkedinData
+    // True only when the workflow validated a fresh Apify response this run.
+    apify: process.env.APIFY_FETCH_OK === '1' && !!linkedinData
   };
 
   if (!linkedinData) {
@@ -235,7 +244,11 @@ async function run() {
   const experiences = await Promise.all(
     (linkedinData.experience || []).map(async (exp, i) => {
       const aiBullets = await processExperienceBullets(exp.description);
-      const fallback = FALLBACK_EXPERIENCES[i];
+      // Match curated bullets by role identity, never by array position.
+      const norm = (v) => String(v || '').trim().toLowerCase();
+      const fallback = FALLBACK_EXPERIENCES.find(
+        (f) => norm(f.title) === norm(exp.position) && norm(f.company) === norm(exp.companyName)
+      );
       const bullets = (aiBullets && bulletsAreGood(aiBullets))
         ? aiBullets
         : (fallback ? fallback.bullets : [`${exp.position} at ${exp.companyName}`]);
@@ -263,6 +276,16 @@ async function run() {
     location: cleanLocation(linkedinData.location?.linkedinText || currentProfile.location || 'Iaşi, Romania'),
     skillGroups: SKILL_GROUPS
   };
+
+  for (const key of PRIVATE_PROFILE_KEYS) {
+    delete updatedProfile[key];
+    if (updatedProfile.contact) delete updatedProfile.contact[key];
+  }
+  const serialised = JSON.stringify(updatedProfile) + JSON.stringify(linkedinData);
+  if (/@[A-Za-z0-9-]+\.[A-Za-z]{2,}|\+\d{9,}/.test(serialised)) {
+    console.error('Refusing to write: output contains an email address or phone number.');
+    process.exit(1);
+  }
 
   fs.writeFileSync('profile-data.js', `export const profileData = ${JSON.stringify(updatedProfile, null, 2)};`);
   // Write back the cleaned linkedin.json (stripped of moreProfiles and other unused fields).
