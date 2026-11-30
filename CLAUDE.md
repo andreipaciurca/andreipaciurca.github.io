@@ -40,6 +40,7 @@ npm run typecheck   # type-check without emitting files
 | `scripts/render.js` | Build-time HTML renderer; `index.html` must equal its output (tested) |
 | `assets/style.css` | All site styles: theme CSS variables, layout, animations, print rules |
 | `assets/og.png` | 1200×630 social preview image |
+| `assets/profile-photo.jpg` | 200×200 portrait shown in the hero (duotone via CSS) |
 | `health.json` | Pipeline run status: `{ status, timestamp, gemini, apify }` |
 | `data/linkedin.json` | Cleaned LinkedIn export — `moreProfiles`, `receivedRecommendations`, and photo fields are stripped on every pipeline run |
 

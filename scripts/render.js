@@ -26,45 +26,52 @@ function renderIntro(p) {
   const [title, ...stack] = p.role.split(' · ');
   const when = p.availabilityMode === 'notice' ? 'available after 20 working days’ notice' : 'available immediately';
   const type = p.jobType.replace(/\s*\/\s*/g, ' or ').toLowerCase();
-  return `<header class="intro">
-  <p class="status">Open to new roles. Based in ${esc(p.location)}. ${esc(type.charAt(0).toUpperCase() + type.slice(1))}, ${esc(when)}.</p>
-  <h1>${esc(p.candidateName)}</h1>
-  <p class="role">${esc(title)}</p>
-  <p class="stack">${esc(stack.join(', '))}</p>
-  <p class="summary">${esc(p.summary)}</p>
-  <ul class="links">
-    <li><a href="${esc(p.contact.linkedinUrl)}" rel="noopener">${esc(publicPath(p.contact.linkedinUrl))}</a></li>
-    <li><a href="${esc(p.contact.githubUrl)}" rel="noopener">${esc(publicPath(p.contact.githubUrl))}</a></li>
-    <li><button type="button" id="print">Save as PDF</button></li>
-  </ul>
-</header>`;
+  return `<section class="hero" aria-labelledby="top">
+  <div class="wrap intro">
+    <div>
+      <p class="prompt">${esc(p.topBar.commandMessage)}</p>
+      <p class="status">Open to new roles. Based in ${esc(p.location)}. ${esc(type.charAt(0).toUpperCase() + type.slice(1))}, ${esc(when)}.</p>
+      <h1 id="top">${esc(p.candidateName)}</h1>
+      <p class="role">${esc(title)}</p>
+      <p class="stack">${esc(stack.join(', '))}</p>
+    </div>
+    <figure class="photo"><img src="${esc(p.profilePictureUrl)}" width="200" height="200" alt="Portrait of ${esc(p.candidateName)}" decoding="async" fetchpriority="high"></figure>
+    <p class="summary">${esc(p.summary)}</p>
+    <ul class="links">
+      <li><a href="${esc(p.contact.linkedinUrl)}" rel="noopener">${esc(publicPath(p.contact.linkedinUrl))}</a></li>
+      <li><a href="${esc(p.contact.githubUrl)}" rel="noopener">${esc(publicPath(p.contact.githubUrl))}</a></li>
+    </ul>
+  </div>
+</section>`;
 }
 
 function renderExperience(p) {
-  const items = p.experiences.map((e, i) => `    <article class="role-item${i === 0 ? ' now' : ''}">
-      <h3>${esc(e.title)}, ${esc(e.company)}</h3>
-      <p class="meta">${esc(e.period.replace(' - ', ' – '))}${e.location ? `, ${esc(e.location)}` : ''}</p>
-      <ul>
-${e.bullets.map((b) => `        <li>${esc(b)}</li>`).join('\n')}
-      </ul>
-    </article>`).join('\n');
-  return `<section aria-labelledby="h-exp">
-  <h2 id="h-exp">Experience</h2>
-  <div>
+  const items = p.experiences.map((e, i) => `      <article class="role-item${i === 0 ? ' now' : ''}">
+        <h3>${esc(e.title)} <span>at ${esc(e.company)}</span></h3>
+        <p class="meta">${esc(e.period.replace(' - ', ' – '))}${e.location ? `, ${esc(e.location)}` : ''}</p>
+        <ul>
+${e.bullets.map((b) => `          <li>${esc(b)}</li>`).join('\n')}
+        </ul>
+      </article>`).join('\n');
+  return `<section class="block" id="experience" aria-labelledby="h-exp">
+  <div class="wrap split">
+    <h2 id="h-exp">Experience</h2>
+    <div class="timeline">
 ${items}
+    </div>
   </div>
 </section>`;
 }
 
 function renderSkills(p) {
   const rows = p.skillGroups.map((g) =>
-    `    <dt>${esc(g.label)}</dt>\n    <dd>${esc(g.items.map((i) => i.label).join(', '))}</dd>`).join('\n');
-  return `<section aria-labelledby="h-skills">
-  <h2 id="h-skills">Skills</h2>
-  <dl>
+    `    <dt>${esc(g.label)}</dt>\n    <dd>${g.items.map((i) => `<span>${esc(i.label)}</span>`).join('')}</dd>`).join('\n');
+  return `<div class="col skills-col">
+    <h3 id="h-skills">Skills</h3>
+    <dl class="skills">
 ${rows}
-  </dl>
-</section>`;
+    </dl>
+  </div>`;
 }
 
 function renderEducation(p) {
@@ -72,12 +79,10 @@ function renderEducation(p) {
     const sub = [e.details, e.extra].filter(Boolean).map((s) => `<span>${esc(s.replace(/ \| /g, ', '))}</span>`).join('');
     return `    <p class="entry"><strong>${esc(e.title)}</strong>${sub}</p>`;
   }).join('\n');
-  return `<section aria-labelledby="h-edu">
-  <h2 id="h-edu">Education</h2>
-  <div>
+  return `<div class="col">
+    <h3 id="h-edu">Education</h3>
 ${entries}
-  </div>
-</section>`;
+  </div>`;
 }
 
 const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -94,12 +99,10 @@ function renderCerts(p) {
     const sub = [c.issuer, c.issued, expiry(c.expires)].filter(Boolean).join(', ');
     return `    <p class="entry"><strong>${esc(c.title)}</strong><span>${esc(sub)}</span></p>`;
   }).join('\n');
-  return `<section aria-labelledby="h-cert">
-  <h2 id="h-cert">Certifications</h2>
-  <div>
+  return `<div class="col">
+    <h3 id="h-cert">Certifications</h3>
 ${entries}
-  </div>
-</section>`;
+  </div>`;
 }
 
 const THEME_BOOT = `try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`;
@@ -153,16 +156,27 @@ function buildIndex(p, css) {
 <meta name="twitter:image" content="${SITE}/assets/og.png">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 `;
-  const body = `<div class="page">
-<div class="bar">
-  <span class="prompt">${esc(p.topBar.commandMessage)}</span>
-  <button type="button" id="theme" aria-label="Switch colour theme">Theme</button>
-</div>
+  const body = `<header class="nav"><div class="wrap navbar">
+  <a class="brand" href="#top" aria-label="${esc(p.candidateName)}, top of page">${esc(p.profileInitials || 'AP')}</a>
+  <nav aria-label="Sections"><a href="#experience">Experience</a><a href="#background">Background</a></nav>
+  <div class="actions">
+    <button type="button" id="theme" aria-label="Switch colour theme">Theme</button>
+    <button type="button" id="print" class="solid">Save as PDF</button>
+  </div>
+</div></header>
 <main>
-${[renderIntro(p), renderExperience(p), renderSkills(p), renderEducation(p), renderCerts(p)].join('\n')}
+${renderIntro(p)}
+${renderExperience(p)}
+<section class="block" id="background" aria-labelledby="h-bg">
+  <div class="wrap">
+    <h2 id="h-bg">Background</h2>
+    <div class="cols">
+${[renderSkills(p), `<div class="stack-col">${renderEducation(p)}${renderCerts(p)}</div>`].join('\n')}
+    </div>
+  </div>
+</section>
 </main>
-<footer><span>${esc(p.candidateName)}</span><span>Built from LinkedIn data, refreshed monthly</span></footer>
-</div>`;
+<footer><div class="wrap"><span>${esc(p.candidateName)}</span><span>Built from LinkedIn data, refreshed monthly</span></div></footer>`;
   return shell({
     title, description, css, body, extraHead: head,
     script: '<script type="module" src="js/main.js"></script>\n',
@@ -170,20 +184,20 @@ ${[renderIntro(p), renderExperience(p), renderSkills(p), renderEducation(p), ren
 }
 
 function build404(css) {
-  const body = `<div class="page"><main class="lost">
+  const body = `<main class="lost wrap">
 <h1>Page not found</h1>
 <p>That address does not exist on this site.</p>
 <p><a href="/">Go to the resume</a></p>
-</main></div>`;
+</main>`;
   return shell({ title: 'Page not found | Andrei-Alexandru Paciurcă', description: 'Page not found.', css, body });
 }
 
 function buildHealth(css) {
-  const body = `<div class="page"><main class="lost">
+  const body = `<main class="lost wrap">
 <h1>Pipeline health</h1>
 <dl id="h"><dt>Status</dt><dd>loading</dd></dl>
 <p><a href="/">Back to the resume</a></p>
-</main></div>`;
+</main>`;
   const script = `<script>fetch('/health.json').then(function(r){return r.json()}).then(function(h){var d=document.getElementById('h');d.textContent='';[['Status',h.status],['Last sync',h.timestamp],['AI summary',h.gemini?'generated':'curated fallback'],['LinkedIn data',h.apify?'fetched':'cached']].forEach(function(r){var t=document.createElement('dt'),v=document.createElement('dd');t.textContent=r[0];v.textContent=String(r[1]);d.append(t,v)})}).catch(function(){document.getElementById('h').textContent='health.json unavailable'})</script>\n`;
   return shell({ title: 'Pipeline health | Andrei-Alexandru Paciurcă', description: 'Data pipeline status.', css, body, script });
 }

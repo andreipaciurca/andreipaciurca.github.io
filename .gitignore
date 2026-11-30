@@ -26,3 +26,4 @@ dist/
 *.pdf
 test-results/
 playwright-report/
+.taste-skill/
