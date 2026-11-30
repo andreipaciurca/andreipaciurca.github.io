@@ -135,6 +135,21 @@ function bulletsAreGood(bullets) {
 // ---------------------------------------------------------------------------
 // Gemini helpers
 // ---------------------------------------------------------------------------
+// Gemini's free tier answers 429 (rate limit) and 503 (busy) under bursts: retry with backoff.
+async function generateWithRetry(model, prompt) {
+  const waits = [3000, 10000, 25000];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await model.generateContent(prompt);
+    } catch (e) {
+      const retryable = /\b(429|503)\b/.test(String(e && e.message));
+      if (!retryable || attempt >= waits.length) throw e;
+      console.log(`Gemini ${/\b429\b/.test(e.message) ? '429' : '503'}; retrying in ${waits[attempt] / 1000}s`);
+      await new Promise((r) => setTimeout(r, waits[attempt]));
+    }
+  }
+}
+
 async function processExperienceBullets(text) {
   if (!text || text.length < 50) return null;
   try {
@@ -150,7 +165,7 @@ REQUIREMENTS:
 Job description:
 ${text.substring(0, 2000)}`;
 
-    const result = await model.generateContent(prompt);
+    const result = await generateWithRetry(model, prompt);
     const bullets = result.response.text().trim()
       .split('\n')
       .map(l => l.replace(/^[-•*\d.)\s]+/, '').trim())
@@ -177,7 +192,7 @@ REQUIREMENTS:
 About:
 ${text.substring(0, 1500)}`;
 
-    const result = await model.generateContent(prompt);
+    const result = await generateWithRetry(model, prompt);
     const content = result.response.text().trim().replace(/\n/g, ' ');
     return content.length > 40 && !looksLikeRawDump(content) ? content : null;
   } catch (e) {
@@ -252,8 +267,9 @@ async function run() {
 
   // Experiences — AI bullets first, fallback per-entry to curated
   let geminiUsed = !!aiSummary;
-  const experiences = await Promise.all(
-    (linkedinData.experience || []).map(async (exp, i) => {
+  const experiences = [];
+  for (const [i, exp] of (linkedinData.experience || []).entries()) {
+    {
       const aiBullets = await processExperienceBullets(exp.description);
       // Match curated bullets by employer + exact start date (never by title or array position).
       const norm = (v) => String(v || '').trim().toLowerCase();
@@ -271,15 +287,15 @@ async function run() {
         : (fallback ? fallback.bullets : (lastGood || []));
       if (aiBullets) geminiUsed = true;
       console.log(`Exp[${i}] ${exp.companyName}: ${aiBullets ? 'AI' : 'fallback'}`);
-      return {
+      experiences.push({
         title: exp.position,
         company: exp.companyName,
         period: `${exp.startDate.text} - ${exp.endDate?.text || 'Present'}`,
         location: cleanLocation(exp.location),
         bullets
-      };
-    })
-  );
+      });
+    }
+  }
 
   // Reflect whether Gemini actually produced usable output this run.
   healthStatus.gemini = geminiUsed;
