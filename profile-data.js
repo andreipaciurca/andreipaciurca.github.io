@@ -129,7 +129,7 @@ export const profileData = {
   ],
   "experiences": [
     {
-      "title": "Senior Java Software Engineer",
+      "title": "Senior Software Engineer",
       "company": "Deloitte",
       "period": "May 2024 - Present",
       "location": "Iaşi, Romania",
@@ -140,7 +140,7 @@ export const profileData = {
       ]
     },
     {
-      "title": "Java Software Engineer",
+      "title": "Software Engineer",
       "company": "Deloitte",
       "period": "Aug 2022 - May 2024",
       "location": "Iaşi, Romania",
