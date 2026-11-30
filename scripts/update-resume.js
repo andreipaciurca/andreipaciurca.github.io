@@ -29,9 +29,11 @@ const GEMINI_FALLBACK_MODELS = ['gemini-flash-lite-latest'];
 // actual job changes, not via the pipeline.
 // ---------------------------------------------------------------------------
 const FALLBACK_SUMMARY =
-  'Senior Software Engineer building systems that handle complexity, scale, and real-world constraints — ' +
-  'from embedded automotive C/C++ to cloud-native distributed pipelines using AWS, Kafka, and Spark. ' +
-  'Focused on reliable data flows, complex business logic, and performance under real production load.';
+  'Backend and data engineer building Kafka and Spark pipelines that move millions of banking events a day on AWS. ' +
+  'Earlier work was embedded automotive C and C++. Now adding AI to production data platforms with Python, Databricks and Azure.';
+
+// Words that make a summary read as boilerplate; a summary containing one is rejected.
+const SUMMARY_BANNED = /\b(leverag\w*|robust|passionate|cutting[- ]edge|synerg\w*|spearhead\w*|architect and deliver|seamless\w*|holistic|game[- ]chang\w*|innovative|world-class)\b/i;
 
 // Facts the owner supplied that must survive every refresh, whatever LinkedIn or Gemini return.
 const CURRENT_ROLE_EXTRA_BULLET = 'Delivered two projects integrating AI, working with Python, Databricks and Azure.';
@@ -89,12 +91,12 @@ const SKILL_GROUPS = [
     id: 'backend', label: 'Backend Engineering',
     items: [
       { iconClass: 'fa-brands fa-java',    label: 'Java' },
-      { iconClass: 'fa-solid fa-code',      label: 'Scala' },
       { iconClass: 'fa-brands fa-python',   label: 'Python' },
+      { iconClass: 'fa-solid fa-brain',     label: 'AI Integration' },
+      { iconClass: 'fa-solid fa-code',      label: 'Scala' },
       { iconClass: 'fa-solid fa-leaf',      label: 'Spring Boot' },
       { iconClass: 'fa-solid fa-microchip', label: 'Micronaut' },
       { iconClass: 'fa-solid fa-database',  label: 'SQL' },
-      { iconClass: 'fa-solid fa-brain',     label: 'AI Integration' }
     ]
   },
   {
@@ -102,9 +104,9 @@ const SKILL_GROUPS = [
     items: [
       { iconClass: 'fa-solid fa-shuffle',         label: 'Kafka' },
       { iconClass: 'fa-solid fa-bolt',            label: 'Spark' },
+      { iconClass: 'fa-solid fa-cubes',           label: 'Databricks' },
       { iconClass: 'fa-solid fa-diagram-project', label: 'Data Pipelines' },
       { iconClass: 'fa-solid fa-network-wired',   label: 'Distributed Systems' },
-      { iconClass: 'fa-solid fa-cubes',           label: 'Databricks' }
     ]
   },
   {
@@ -207,14 +209,16 @@ REQUIREMENTS:
 - Output ONLY the 2 sentences, no preamble or labels
 - Sentence 1: core identity / what you build
 - Sentence 2: tech stack and domain focus
-- Senior Engineer tone, punchy, under 250 characters total, NO newlines
+- Plain, concrete verbs; name the actual systems and tools; include a number only if the text contains one
+- Never use the words: leverage, robust, passionate, cutting-edge, seamless, innovative, architect and deliver
+- Write in first person without starting "I am"; under 250 characters total, NO newlines
 
 About:
 ${text.substring(0, 1500)}`;
 
     const result = await generateWithRetry(model, prompt);
     const content = result.response.text().trim().replace(/\n/g, ' ');
-    return content.length > 40 && !looksLikeRawDump(content) ? content : null;
+    return content.length > 40 && !looksLikeRawDump(content) && !SUMMARY_BANNED.test(content) ? content : null;
   } catch (e) {
     console.error('Gemini summary error:', e.message);
     return null;

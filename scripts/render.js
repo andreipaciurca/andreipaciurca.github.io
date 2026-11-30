@@ -36,6 +36,17 @@ function expiry(text, now) {
   return end <= now ? text.replace(/^Expires/, 'Expired') : text;
 }
 
+function nameSpans(name) {
+  const parts = String(name).trim().split(/\s+/);
+  const family = parts.pop();
+  return parts.length ? `<span class="given">${esc(parts.join(' '))}</span> <span class="fam">${esc(family)}</span>` : esc(family);
+}
+
+// Emphasise only measurable results, deterministically (after escaping): percentages, "millions", "two projects".
+function emphasise(text) {
+  return esc(text).replace(/(\b\d+(?:[.,]\d+)?\s?%|\bmillions?\b|\b(?:two|three|four|five)\s+projects\b)/gi, '<strong>$1</strong>');
+}
+
 function renderHero(p) {
   const [title, ...stack] = p.role.split(' · ');
   const when = p.availabilityMode === 'notice' ? 'available after 20 working days’ notice' : 'available immediately';
@@ -43,9 +54,9 @@ function renderHero(p) {
   return `<section class="hero" id="top" aria-labelledby="name">
   <figure class="portrait"><img src="${PORTRAIT}" width="640" height="640" alt="Portrait of ${esc(p.candidateName)}" decoding="async" fetchpriority="low"></figure>
   <div class="wrap">
-    <p class="prompt">${esc(p.topBar.commandMessage)}</p>
+    <p class="prompt">$ whoami</p>
     <p class="status">Open to new roles. Based in ${esc(p.location)}. ${esc(type.charAt(0).toUpperCase() + type.slice(1))}, ${esc(when)}.</p>
-    <h1 id="name">${esc(p.candidateName)}</h1>
+    <h1 id="name">${nameSpans(p.candidateName)}</h1>
     <p class="role">${esc(title)}</p>
     <p class="stack">${esc(stack.join(', '))}</p>
     <p class="summary">${esc(p.summary)}</p>
@@ -53,7 +64,6 @@ function renderHero(p) {
       <li><a href="${esc(p.contact.linkedinUrl)}" rel="noopener">${esc(publicPath(p.contact.linkedinUrl))}</a></li>
       <li><a href="${esc(p.contact.githubUrl)}" rel="noopener">${esc(publicPath(p.contact.githubUrl))}</a></li>
     </ul>
-    <p class="hint" aria-hidden="true">Scroll</p>
   </div>
 </section>`;
 }
@@ -62,10 +72,12 @@ function renderExperience(p) {
   const items = p.experiences.map((e, i) => `      <li class="node${i === 0 ? ' now' : ''}">
         <span class="year" aria-hidden="true">${esc(startYear(e.period))}</span>
         <article class="role-item">
-          <h3>${esc(e.title)} <span>at ${esc(e.company)}</span></h3>
-          <p class="meta">${esc(e.period.replace(' - ', ' – '))}${e.location ? `, ${esc(e.location)}` : ''}</p>
+          <div class="rh">
+            <h3>${esc(e.title)} <span>at ${esc(e.company)}</span></h3>
+            <p class="meta">${esc(e.period.replace(' - ', ' – '))}${e.location ? `<br>${esc(e.location)}` : ''}</p>
+          </div>
           <ul>
-${e.bullets.map((b) => `            <li>${esc(b)}</li>`).join('\n')}
+${e.bullets.map((b) => `            <li>${emphasise(b)}</li>`).join('\n')}
           </ul>
         </article>
       </li>`).join('\n');
@@ -82,7 +94,7 @@ ${items}
 function renderSkills(p) {
   const rows = p.skillGroups.map((g) => `      <div class="lane">
         <dt>${esc(g.label)}</dt>
-        <dd>${g.items.map((i) => `<span>${esc(i.label)}</span>`).join('')}</dd>
+        <dd>${g.items.map((i, n) => `<span${n < 3 ? ' class="core"' : ''}>${esc(i.label)}</span>`).join('')}</dd>
       </div>`).join('\n');
   return `<section class="stage" id="skills" aria-labelledby="h-skills">
   <div class="wrap">
@@ -121,12 +133,15 @@ ${certs}
 }
 
 function renderContact(p) {
+  const current = p.experiences.find((e) => /present/i.test(e.period)) || p.experiences[0];
+  const now = current ? `Currently: ${esc(current.title)} at ${esc(current.company)}, ${esc(p.location.split(',')[0])}.` : '';
   return `<section class="stage end" id="contact" aria-labelledby="h-contact">
   <div class="wrap">
     <h2 id="h-contact">Contact</h2>
     <a class="mega" href="${esc(p.contact.linkedinUrl)}" rel="noopener">Let’s talk on LinkedIn</a>
+    <p class="now-line">${now}</p>
     <ul class="side">
-      <li><a href="${esc(p.contact.githubUrl)}" rel="noopener">${esc(publicPath(p.contact.githubUrl))}</a></li>
+      <li><a href="${esc(p.contact.githubUrl)}" rel="noopener">GitHub</a></li>
       <li><button type="button" id="print">Save résumé as PDF</button></li>
     </ul>
   </div>
