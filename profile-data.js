@@ -7,7 +7,7 @@ export const profileData = {
   "jobType": "Full-time / Remote",
   "role": "Senior Java Engineer · Backend & Cloud Data Platforms · Kafka · Spark · AWS · Microservices",
   "statusLine": "ACTIVE CANDIDATE · OPEN TO WORK",
-  "summary": "I build enterprise platforms and distributed systems that solve complex business problems. I use Java, AWS, event-driven architecture, and Agentic AI to design maintainable cloud-native solutions.",
+  "summary": "I build scalable distributed architectures and event-driven systems using Java and AWS. I design cloud infrastructure with Terraform and develop AI workflows to solve ambiguous user needs.",
   "activityMessages": [
     "Analyzing production constraints and engineering trade-offs...",
     "Compiling a concise impact report for distributed data pipelines...",
@@ -146,9 +146,8 @@ export const profileData = {
       "period": "May 2024 - Present",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Engineered distributed data pipelines processing millions of daily events for enterprise banking using Kafka, Spark, and AWS",
-        "Deployed scalable analytics solutions and reusable cloud infrastructure using Python, AWS, and Terraform",
-        "Optimized data processing performance and ensured high reliability across large-scale production environments",
+        "Architected distributed data pipelines using Kafka, AWS, and Spark processing millions of daily banking events",
+        "Developed scalable automotive analytics solutions utilizing Python, AWS, and Terraform infrastructure as code",
         "Delivered two projects integrating AI, working with Python, Databricks and Azure."
       ]
     },
@@ -158,8 +157,8 @@ export const profileData = {
       "period": "Aug 2022 - May 2024",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Engineered core backend functionalities for the UK HomeOffice using Scala, Java, and Python to improve platform reliability and support.",
-        "Delivered a greenfield eCommerce platform for the NHS utilizing Java 17 and Micronaut, ensuring high code quality with JUnit testing."
+        "Engineered core backend functionalities for the UK HomeOffice platform utilizing Scala, Java, and Python to improve system performance.",
+        "Delivered a robust eCommerce solution from scratch for the NHS using Java 17, Micronaut, and JUnit to ensure high code quality."
       ]
     },
     {
@@ -168,9 +167,9 @@ export const profileData = {
       "period": "Jul 2021 - Jul 2022",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Engineered ISO 26262 compliant embedded C software on multi-core microcontrollers using AUTOSAR and ETAS RTA-OS.",
-        "Executed rigorous unit testing with Tessy and PTU, enforcing MISRA C 2012 standards to ensure functional safety.",
-        "Delivered high-reliability real-time solutions following ASPICE frameworks, managed via Jira, Gerrit, and GitHub."
+        "Engineered safety-critical embedded C software for multi-core microcontrollers adhering to ISO 26262 and MISRA C 2012 standards",
+        "Architected AUTOSAR-based Real-Time Operating Systems (ETAS RTA-OS) and executed unit testing using Tessy and IBM PTU",
+        "Delivered compliant embedded solutions within an ASPICE framework using Jira, GitHub, and Gerrit for version and ticket control"
       ]
     },
     {
@@ -179,8 +178,9 @@ export const profileData = {
       "period": "Jul 2020 - Jul 2021",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Engineered a Raspberry Pi Zero W IoT project using Python and Flask to meet hardware and software requirements.",
-        "Improved a jQuery-based Chrome extension and developed a C/C++ HTTP server for testing purposes."
+        "Built a Python Flask IoT project on Raspberry Pi Zero W during a 2020 summer practice program",
+        "Engineered a C/C++ HTTP test server and improved a jQuery-based Chrome extension to boost functionality",
+        "Developed robust unit tests using Google Test Framework to ensure software reliability"
       ]
     }
   ],
