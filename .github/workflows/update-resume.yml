@@ -1,0 +1,83 @@
+name: Auto-Update Resume
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/update-resume.yml'
+  schedule:
+    - cron: '0 0 1 * *'
+  workflow_dispatch:
+
+concurrency:
+  group: update-resume
+  cancel-in-progress: false
+
+jobs:
+  update-resume:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Node.js with cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Create data directory
+        run: mkdir -p data
+      - name: Fetch LinkedIn data via Apify
+        run: |
+          set +e
+          if curl -sS --fail --max-time 120 -X POST \
+            "https://api.apify.com/v2/acts/harvestapi~linkedin-profile-scraper/run-sync-get-dataset-items?token=${{ secrets.APIFY_TOKEN }}&format=json" \
+            -H "Content-Type: application/json" \
+            -d '{"queries":["https://www.linkedin.com/in/andreipaciurca/"]}' \
+            -o "$RUNNER_TEMP/linkedin.json" \
+            && node -e "const d=require(process.argv[1]);if(!Array.isArray(d)||!d[0]||!Array.isArray(d[0].experience)||!d[0].experience.length||!d[0].experience.every(function(e){return e&&e.position&&e.companyName&&e.startDate&&e.startDate.text}))process.exit(1)" "$RUNNER_TEMP/linkedin.json"; then
+            cp "$RUNNER_TEMP/linkedin.json" data/linkedin.json
+            echo "APIFY_FETCH_OK=1" >> "$GITHUB_ENV"
+          else
+            echo "Apify fetch failed or returned an invalid profile; keeping cached data."
+          fi
+      - name: Install dependencies
+        run: npm ci
+      - name: Run Update Script
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: node scripts/update-resume.js
+      - name: Render static pages
+        run: node scripts/render.js
+      - name: Health is fresh
+        run: node -e "const h=require('./health.json');if(Date.now()-new Date(h.timestamp)>36e5*24)throw new Error('stale health.json')"
+      - name: Run Tests
+        run: npm test
+      - name: Commit & Push
+        run: |
+          set -e
+          FILES="profile-data.js data/linkedin.json health.json index.html 404.html health/index.html sitemap.xml"
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add $FILES
+          if git diff --cached --quiet; then echo "No changes to commit."; exit 0; fi
+          if [ "$(git log -1 --pretty=%an)" = "github-actions[bot]" ] && [ "$(git log -1 --pretty=%s)" = "chore: sync profile data" ]; then
+            git commit --amend --no-edit
+            git push --force-with-lease origin master && exit 0
+          else
+            git commit -m "chore: sync profile data"
+            git push origin master && exit 0
+          fi
+          # A human push landed first: rebase onto it, re-render against the new head, retry.
+          for i in 1 2 3; do
+            git fetch origin master
+            git rebase origin/master
+            node scripts/render.js
+            git add $FILES
+            git diff --cached --quiet || git commit --amend --no-edit
+            git push origin master && exit 0
+          done
+          exit 1

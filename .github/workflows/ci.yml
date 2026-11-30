@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Compiled JS matches TypeScript
+        run: |
+          npm run build
+          test -z "$(git status --porcelain -- js/)"
+      - run: npm test
+      - name: E2E (Chromium, Firefox, WebKit)
+        run: |
+          npx playwright install --with-deps
+          npx playwright test
