@@ -7,7 +7,7 @@ export const profileData = {
   "jobType": "Full-time / Remote",
   "role": "Senior Java Engineer · Backend & Cloud Data Platforms · Kafka · Spark · AWS · Microservices",
   "statusLine": "ACTIVE CANDIDATE · OPEN TO WORK",
-  "summary": "I build scalable distributed architectures and event-driven systems using Java and AWS. I design cloud infrastructure with Terraform and develop AI workflows to solve ambiguous user needs.",
+  "summary": "I build scalable systems by turning ambiguous requirements into maintainable software solutions. My work centers on Java, AWS, event-driven architectures, infrastructure as code, and Agentic AI.",
   "activityMessages": [
     "Analyzing production constraints and engineering trade-offs...",
     "Compiling a concise impact report for distributed data pipelines...",
@@ -146,8 +146,8 @@ export const profileData = {
       "period": "May 2024 - Present",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Architected distributed data pipelines using Kafka, AWS, and Spark processing millions of daily banking events",
-        "Developed scalable automotive analytics solutions utilizing Python, AWS, and Terraform infrastructure as code",
+        "Engineered distributed data pipelines processing millions of daily events using Java, Scala, Python, Kafka, and AWS.",
+        "Built scalable cloud analytics infrastructure and data solutions using Python, AWS, Spark, and Terraform.",
         "Delivered two projects integrating AI, working with Python, Databricks and Azure."
       ]
     },
@@ -157,8 +157,9 @@ export const profileData = {
       "period": "Aug 2022 - May 2024",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Engineered core backend functionalities for the UK HomeOffice platform utilizing Scala, Java, and Python to improve system performance.",
-        "Delivered a robust eCommerce solution from scratch for the NHS using Java 17, Micronaut, and JUnit to ensure high code quality."
+        "Engineered core backend functionalities for the UK HomeOffice platform using Scala, Java, and Python to enhance system reliability",
+        "Built scalable eCommerce solutions from scratch for the NHS using Java 17 and Micronaut, improving operational efficiency",
+        "Delivered high-quality software solutions for government clients by collaborating within multicultural teams utilizing Git version control"
       ]
     },
     {
@@ -167,9 +168,9 @@ export const profileData = {
       "period": "Jul 2021 - Jul 2022",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Engineered safety-critical embedded C software for multi-core microcontrollers adhering to ISO 26262 and MISRA C 2012 standards",
-        "Architected AUTOSAR-based Real-Time Operating Systems (ETAS RTA-OS) and executed unit testing using Tessy and IBM PTU",
-        "Delivered compliant embedded solutions within an ASPICE framework using Jira, GitHub, and Gerrit for version and ticket control"
+        "Engineered embedded C solutions on multi-core microcontrollers using ETAS RTA-OS to ensure real-time performance and ISO 26262 safety compliance.",
+        "Developed AUTOSAR-compliant architecture adhering to MISRA C 2012 standards, tracked via Jira, and version-controlled through GitHub and Gerrit.",
+        "Delivered robust unit testing utilizing Tessy and IBM PTU scripts, improving software reliability within an ASPICE-certified development lifecycle."
       ]
     },
     {
@@ -178,9 +179,8 @@ export const profileData = {
       "period": "Jul 2020 - Jul 2021",
       "location": "Iaşi, Romania",
       "bullets": [
-        "Built a Python Flask IoT project on Raspberry Pi Zero W during a 2020 summer practice program",
-        "Engineered a C/C++ HTTP test server and improved a jQuery-based Chrome extension to boost functionality",
-        "Developed robust unit tests using Google Test Framework to ensure software reliability"
+        "Engineered an IoT project from scratch using Raspberry Pi Zero W and Python Flask, meeting all SW and HW requirements.",
+        "Enhanced a jQuery-based Chrome extension and developed a C/C++ HTTP test server to improve overall system functionality."
       ]
     }
   ],
